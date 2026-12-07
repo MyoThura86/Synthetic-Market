@@ -1,0 +1,153 @@
+{
+  "demo": true,
+  "source": "field-demo",
+  "disclaimer": "Invented headcounts for the demo. Not a real 3-day survey.",
+  "slots": [
+    { "id": "before_class", "label": "07:30 before class", "time": "07:30" },
+    { "id": "lunch", "label": "12:30 lunch", "time": "12:30" },
+    { "id": "after_wards", "label": "18:30 after wards", "time": "18:30" }
+  ],
+  "days": [
+    { "id": "2026-11-10", "label": "Tue 10 Nov", "kind": "weekday" },
+    { "id": "2026-11-12", "label": "Thu 12 Nov", "kind": "exam eve" },
+    { "id": "2026-11-14", "label": "Sat 14 Nov", "kind": "rainy" }
+  ],
+  "by_shop": {
+    "MDY-UMM-C-0001": {
+      "2026-11-10": {
+        "before_class": { "customers": 11, "busy": 2 },
+        "lunch": { "customers": 24, "busy": 4 },
+        "after_wards": { "customers": 21, "busy": 4 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 14, "busy": 3 },
+        "lunch": { "customers": 27, "busy": 4 },
+        "after_wards": { "customers": 28, "busy": 5 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 8, "busy": 2 },
+        "lunch": { "customers": 16, "busy": 3 },
+        "after_wards": { "customers": 12, "busy": 2 }
+      }
+    },
+    "MDY-UMM-C-0002": {
+      "2026-11-10": {
+        "before_class": { "customers": 34, "busy": 5 },
+        "lunch": { "customers": 30, "busy": 4 },
+        "after_wards": { "customers": 12, "busy": 2 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 36, "busy": 5 },
+        "lunch": { "customers": 32, "busy": 4 },
+        "after_wards": { "customers": 22, "busy": 3 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 18, "busy": 3 },
+        "lunch": { "customers": 14, "busy": 2 },
+        "after_wards": { "customers": 8, "busy": 1 }
+      }
+    },
+    "MDY-UMM-C-0003": {
+      "2026-11-10": {
+        "before_class": { "customers": 4, "busy": 2 },
+        "lunch": { "customers": 11, "busy": 4 },
+        "after_wards": { "customers": 13, "busy": 4 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 5, "busy": 2 },
+        "lunch": { "customers": 12, "busy": 4 },
+        "after_wards": { "customers": 15, "busy": 5 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 3, "busy": 1 },
+        "lunch": { "customers": 8, "busy": 3 },
+        "after_wards": { "customers": 9, "busy": 3 }
+      }
+    },
+    "MDY-UMM-C-0004": {
+      "2026-11-10": {
+        "before_class": { "customers": 10, "busy": 3 },
+        "lunch": { "customers": 16, "busy": 4 },
+        "after_wards": { "customers": 12, "busy": 3 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 12, "busy": 3 },
+        "lunch": { "customers": 18, "busy": 4 },
+        "after_wards": { "customers": 14, "busy": 3 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 6, "busy": 2 },
+        "lunch": { "customers": 10, "busy": 3 },
+        "after_wards": { "customers": 7, "busy": 2 }
+      }
+    },
+    "MDY-UMM-C-0005": {
+      "2026-11-10": {
+        "before_class": { "customers": 20, "busy": 4 },
+        "lunch": { "customers": 16, "busy": 3 },
+        "after_wards": { "customers": 6, "busy": 2 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 22, "busy": 5 },
+        "lunch": { "customers": 18, "busy": 4 },
+        "after_wards": { "customers": 10, "busy": 2 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 9, "busy": 2 },
+        "lunch": { "customers": 8, "busy": 2 },
+        "after_wards": { "customers": 4, "busy": 1 }
+      }
+    },
+    "MDY-UMM-C-0006": {
+      "2026-11-10": {
+        "before_class": { "customers": 5, "busy": 2 },
+        "lunch": { "customers": 10, "busy": 3 },
+        "after_wards": { "customers": 12, "busy": 4 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 6, "busy": 2 },
+        "lunch": { "customers": 12, "busy": 3 },
+        "after_wards": { "customers": 16, "busy": 5 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 3, "busy": 1 },
+        "lunch": { "customers": 7, "busy": 2 },
+        "after_wards": { "customers": 6, "busy": 2 }
+      }
+    },
+    "MDY-UMM-C-0007": {
+      "2026-11-10": {
+        "before_class": { "customers": 2, "busy": 1 },
+        "lunch": { "customers": 7, "busy": 3 },
+        "after_wards": { "customers": 9, "busy": 4 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 3, "busy": 2 },
+        "lunch": { "customers": 8, "busy": 4 },
+        "after_wards": { "customers": 11, "busy": 5 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 2, "busy": 1 },
+        "lunch": { "customers": 5, "busy": 2 },
+        "after_wards": { "customers": 6, "busy": 3 }
+      }
+    },
+    "MDY-UMM-C-0008": {
+      "2026-11-10": {
+        "before_class": { "customers": 9, "busy": 2 },
+        "lunch": { "customers": 15, "busy": 3 },
+        "after_wards": { "customers": 14, "busy": 3 }
+      },
+      "2026-11-12": {
+        "before_class": { "customers": 11, "busy": 3 },
+        "lunch": { "customers": 18, "busy": 4 },
+        "after_wards": { "customers": 20, "busy": 4 }
+      },
+      "2026-11-14": {
+        "before_class": { "customers": 6, "busy": 2 },
+        "lunch": { "customers": 9, "busy": 2 },
+        "after_wards": { "customers": 8, "busy": 2 }
+      }
+    }
+  }
+}
