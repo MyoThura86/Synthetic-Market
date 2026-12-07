@@ -18,7 +18,7 @@ export function QuickSim() {
               <h2>{selected.name}</h2>
               <button type="button" className="btn" onClick={() => selectPerson(null)}>Close</button>
             </div>
-            <p className="muted">{selected.age} · {selected.occupation} · demo</p>
+            <p className="muted">{selected.age} · {selected.occupation} · survey profile {selected.sid} · name changed</p>
             <p>{selected.wallet.toLocaleString('en-US')} Ks · {selected.mood}</p>
             <div className="wallet-track"><i style={{ width: `${Math.min(100, Math.round((selected.wallet / 20000) * 100))}%` }} /></div>
             <p className="muted">{selected.brain === 'qwen' ? 'Qwen 4B' : selected.brain === 'saved' ? 'Saved answer' : 'Fast brain'}{selected.memory ? ` · ${selected.memory}` : ''}</p>

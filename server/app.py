@@ -20,6 +20,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 SECRET = os.environ.get("BRAIN_SECRET", "dev-secret")
+# Seconds to wait for Colab per batch. 60 agents x ~0.5 s needs more than 20 s.
+BRAIN_TIMEOUT = float(os.environ.get("BRAIN_TIMEOUT", "60"))
 DATA = Path(os.environ.get("RUN_DIR", Path(__file__).resolve().parent / "data"))
 DATA.mkdir(parents=True, exist_ok=True)
 
@@ -140,7 +142,7 @@ def decide(body: DecideIn) -> dict:
 
     if brain_online():
         try:
-            with httpx.Client(timeout=20) as client:
+            with httpx.Client(timeout=BRAIN_TIMEOUT) as client:
                 remote = client.post(
                     f"{brain['url']}/decide",
                     json=body.model_dump(),
@@ -151,7 +153,7 @@ def decide(body: DecideIn) -> dict:
                 answers = data.get("answers", [])
                 mode = "qwen"
                 model = data.get("model", brain["model"])
-        except httpx.HTTPError:
+        except (httpx.HTTPError, ValueError):
             answers = []
 
     if not answers:

@@ -28,9 +28,11 @@ export interface Person {
   id: string
   name: string
   age: number
-  gender: 'F' | 'M'
+  /** Survey profile this agent is built from (e.g. S014). */
+  sid: string
+  gender: 'F' | 'M' | 'other'
   occupation: string
-  group: 'student' | 'worker' | 'resident' | 'daily'
+  group: 'student' | 'worker' | 'daily' | 'freelancer' | 'shop_owner'
   incomeType: string
   monthlyIncome: number
   payday: string
