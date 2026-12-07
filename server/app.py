@@ -19,6 +19,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+def load_env_file(path: Path) -> None:
+    """Read KEY=VALUE lines from server/.env for local runs. Real environment variables win."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env_file(Path(__file__).resolve().parent / ".env")
+
 SECRET = os.environ.get("BRAIN_SECRET", "dev-secret")
 # Seconds to wait for Colab per batch. 60 agents x ~0.5 s needs more than 20 s.
 BRAIN_TIMEOUT = float(os.environ.get("BRAIN_TIMEOUT", "60"))
