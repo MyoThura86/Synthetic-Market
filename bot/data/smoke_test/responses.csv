@@ -1,0 +1,2 @@
+scenario_id,respondent_id,where,with_friends,spend_level,reason_text,answer_seconds
+S000001,R0001,cafe_b,true,3,"It's hot but cafe has WiFi.",21

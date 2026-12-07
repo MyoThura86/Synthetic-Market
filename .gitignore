@@ -31,3 +31,15 @@ pnpm-debug.log*
 web/public/assets/kenney-rpg/
 web/public/assets/kenney-rpg.zip
 web/public/assets/*.zip
+
+# Telegram survey bot
+bot/.venv/
+bot/venv/
+bot/__pycache__/
+bot/**/__pycache__/
+bot/data/sessions/
+bot/data/respondents.csv
+bot/data/scenarios.jsonl
+bot/data/responses.csv
+bot/data/mandalay_decisions.jsonl
+bot/data/id_counters.json
