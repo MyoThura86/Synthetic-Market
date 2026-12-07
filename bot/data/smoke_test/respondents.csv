@@ -1,0 +1,2 @@
+respondent_id,age,gender,occupation,township,income_type,monthly_income_ks,payday,drink_spend_week_ks,cafe_visits_week,teashop_visits_week,price_sensitivity,social,novelty,needs_wifi,needs_aircon,transport,consent,created_at
+R0001,21,F,student,Chan Aye Thar San,parent_allowance,150000,end_of_month,12000,2,4,4,5,3,5,4,motorbike,true,2026-12-08T14:22:00

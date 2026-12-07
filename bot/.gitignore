@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+data/sessions/
+data/respondents.csv
+data/scenarios.jsonl
+data/responses.csv
+data/mandalay_decisions.jsonl
+data/id_counters.json
+*.log
