@@ -1,86 +1,92 @@
-export type ShopType = 'teashop' | 'coffee' | 'premium_coffee' | 'bubble_tea' | 'home'
-
-export type AgentState = 'home' | 'work' | 'aware' | 'buying' | 'moving'
-
-export type EventFlag = 'payday' | 'power_cut' | 'rain' | 'exam_week' | 'hot'
+export type ChoiceKey = 'home' | 'tea_shop' | 'cafe_b' | 'premium_cafe' | 'bubble_tea'
+export type Power = 'none' | 'generator' | 'solar'
+export type PersonState = 'home' | 'deciding' | 'walking' | 'buying'
+export type BrainName = 'qwen' | 'fast' | 'saved'
 
 export interface LatLng {
-  x: number
-  y: number
+  lat: number
+  lng: number
 }
 
-export interface Shop {
+export interface Place {
   id: string
   name: string
   nameMy: string
-  type: ShopType
+  type: string
+  lat: number
+  lng: number
   price: number
+  power: Power
   wifi: boolean
-  generator: boolean
   aircon: boolean
-  tileX: number
-  tileY: number
-  width: number
-  height: number
+  seats: number
+  yours: boolean
+  optionKey: ChoiceKey | null
 }
 
-export interface Agent {
-  id: number
+export interface Person {
+  id: string
   name: string
   age: number
-  gender: 'F' | 'M' | 'other'
+  gender: 'F' | 'M'
   occupation: string
+  group: 'student' | 'worker' | 'resident' | 'daily'
+  incomeType: string
+  monthlyIncome: number
+  payday: string
+  drinkSpendWeek: number
+  cafeVisits: number
+  teaVisits: number
+  priceSensitivity: number
+  social: number
+  novelty: number
+  needsWifi: number
+  needsAircon: number
+  transport: string
   township: string
   home: LatLng
-  work: LatLng
-  incomeType: string
-  incomeAmount: number
-  personality: {
-    priceSensitive: number
-    social: number
-    novelty: number
-  }
-  needs: { wifi: number; aircon: number }
-  friends: number[]
-  tier2: boolean
-  interview: Record<string, string>
-}
-
-export interface DayAgentBeat {
-  agentId: number
-  targetShopId: string | null
-  state: AgentState
+  lat: number
+  lng: number
   wallet: number
-  mood: number
+  mood: string
+  state: PersonState
+  choice: ChoiceKey | null
+  probs: Partial<Record<ChoiceKey, number>> | null
+  brain: BrainName | null
+  reason: string
+  sentState: string
+  sentQuestions: string
+  elapsedMs: number | null
+  path: LatLng[]
+  pathT: number
+  visits: number
+  memory: string
+  flashUntil: number
 }
 
-export interface DayBeat {
-  day: number
-  events: EventFlag[]
-  salesToday: number
-  awarePct: number
-  womPositive: number
-  womNegative: number
-  profitRunning: number
-  visitsByShop: Record<string, number>
-  agents: DayAgentBeat[]
+export interface FeedLine {
+  id: string
+  time: string
+  text: string
+  yours: boolean
 }
 
-export interface BusinessIdea {
-  name: string
-  product: string
-  price: number
-  township: string
+export interface BrainStatus {
+  mode: BrainName
+  model: string
+  gpu: boolean
+  label: string
 }
 
-export interface MapConfig {
-  tileSize: number
-  cols: number
-  rows: number
-  impassable: Array<[number, number]>
-  zones: {
-    university: { x: number; y: number; w: number; h: number }
-    market: { x: number; y: number; w: number; h: number }
-    residential: { x: number; y: number; w: number; h: number }
-  }
+export interface DecideAnswer {
+  id: string
+  probabilities: Partial<Record<ChoiceKey, number>>
+  elapsed_ms: number
+}
+
+export interface DecideResult {
+  brain: BrainName
+  model: string
+  elapsed_ms: number
+  answers: DecideAnswer[]
 }

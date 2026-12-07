@@ -1,0 +1,69 @@
+import { useMemo, useState } from 'react'
+import type { Power } from '../demo/types'
+import { localDecide } from '../sim/client'
+import { SLOTS, buildState, questionsFor, sampleChoice } from '../sim/format'
+import { useSimulation } from '../state/SimulationContext'
+
+function replayCups(people: ReturnType<typeof useSimulation>['people'], price: number, power: Power) {
+  let cups = 0
+  for (const slot of SLOTS) {
+    const items = people.map((person) => ({
+      id: person.id,
+      state: buildState(person, slot),
+      questions: questionsFor(person, slot, price, power),
+    }))
+    const result = localDecide(items)
+    for (const answer of result.answers) {
+      if (sampleChoice(answer.probabilities, `${answer.id}-${slot}`) === 'cafe_b') cups += 1
+    }
+  }
+  return cups
+}
+
+export function WhatIf() {
+  const { lang, people, cups, price, power, setPanel } = useSimulation()
+  const t = (my: string, en: string) => (lang === 'my' ? my : en)
+  const [nextPrice, setNextPrice] = useState(price)
+  const [nextPower, setNextPower] = useState<Power>(power === 'none' ? 'solar' : power)
+  const after = useMemo(() => replayCups(people, nextPrice, nextPower), [people, nextPrice, nextPower])
+  const before = useMemo(() => replayCups(people, price, power), [people, price, power])
+
+  return (
+    <section className="page">
+      <h2>{t('What-if စမ်းသပ်မှု', 'What-if')}</h2>
+      <p className="sub">{t('ညနေပိုင်းအပါအဝင် ဒီနေ့တစ်နေ့လုံးကို အမြန်ဦးနှောက်နဲ့ ပြန်ရေတွက်တယ်။ Qwen နဲ့ ထပ်မခေါ်ပါ။', 'Replays the whole day with the fast brain. It does not call Qwen again.')}</p>
+
+      <article className="card">
+        <label className="slider-row">
+          <span>{t('ဈေးနှုန်း', 'Price')}</span>
+          <input type="range" min={800} max={4500} step={100} value={nextPrice} onChange={(event) => setNextPrice(Number(event.target.value))} />
+          <b>{nextPrice.toLocaleString('en-US')} Ks</b>
+        </label>
+        <div className="segment">
+          {(['none', 'generator', 'solar'] as const).map((option) => (
+            <button key={option} type="button" className={nextPower === option ? 'on' : ''} onClick={() => setNextPower(option)}>
+              {option === 'none' ? t('မီးမရှိ', 'No power') : option === 'generator' ? t('မီးစက်', 'Generator') : t('ဆိုလာ', 'Solar')}
+            </button>
+          ))}
+        </div>
+      </article>
+
+      <div className="whatif-grid">
+        <article className="scenario">
+          <h3>{t('အရင်', 'Before')}</h3>
+          <p>{t('ဈေး', 'Price')} {price.toLocaleString('en-US')} · {power}</p>
+          <p><b>{before}</b> {t('ခွက် · အမြန်ဦးနှောက်', 'cups · fast brain')}</p>
+          <p className="muted">{t('မြေပုံပေါ်က တကယ့်ရေတွက်', 'Counted on the map')}: {cups}</p>
+        </article>
+        <article className="scenario active">
+          <h3>{t('ပြောင်းပြီး', 'After')}</h3>
+          <p>{t('ဈေး', 'Price')} {nextPrice.toLocaleString('en-US')} · {nextPower}</p>
+          <p><b>{after}</b> {t('ခွက် · အမြန်ဦးနှောက်', 'cups · fast brain')}</p>
+          <p className="muted">{after - before >= 0 ? '+' : ''}{after - before}</p>
+        </article>
+      </div>
+
+      <button type="button" className="btn btn-outline wide" onClick={() => setPanel('results')}>{t('← ရလဒ်သို့', '← Results')}</button>
+    </section>
+  )
+}

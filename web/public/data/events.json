@@ -1,0 +1,42 @@
+{
+  "demo": true,
+  "source": "field-demo",
+  "disclaimer": "Demo calendar only. These are not official University of Medicine, Mandalay notices and not an official power-cut schedule.",
+  "events": [
+    {
+      "id": "exam-block",
+      "name": "Exam block",
+      "name_my": "စာမေးပွဲကာလ",
+      "when": "10–21 Nov 2026 (demo)",
+      "effect": "Students stay near the gate after wards. Cafés with wifi and a generator fill first. Tea shops stay busy later than usual."
+    },
+    {
+      "id": "payday",
+      "name": "Payday",
+      "name_my": "လစာထုတ်ရက်",
+      "when": "20 Nov 2026 (demo)",
+      "effect": "Bubble tea and the bakery-café pick up in the evening. Tea shops on the cheapest drink change less."
+    },
+    {
+      "id": "power-cut",
+      "name": "Evening power cut",
+      "name_my": "ညမီးပျက်",
+      "when": "18:00–21:00 (demo window)",
+      "effect": "Shops with no generator or solar go quiet. Generator and solar shops keep the seats, because wifi and lights stay on."
+    },
+    {
+      "id": "hot-day",
+      "name": "Hot day",
+      "name_my": "ပူပြင်းသောနေ့",
+      "when": "Demo afternoon above 38°C",
+      "effect": "Aircon cafés and bubble-tea shops draw the after-class crowd. Open tea shops thin out at lunch."
+    },
+    {
+      "id": "rain",
+      "name": "Rain",
+      "name_my": "မိုးရွာ",
+      "when": "Demo afternoon shower",
+      "effect": "The walk from the hostels drops off. Shops on 30th Street, closest to the gate, keep more of the lunch crowd."
+    }
+  ]
+}

@@ -1,39 +1,38 @@
 import { useSimulation } from '../state/SimulationContext'
+import { clockLabel } from '../sim/format'
+
+const MARKS = [6, 9, 12, 15, 18, 22]
 
 export function BottomTicker() {
-  const { beat, day } = useSimulation()
-  const founderVisits = beat.visitsByShop.bubble_lab ?? 0
+  const { minute, playing, speed, togglePlay, setSpeed, lang } = useSimulation()
+  const t = (my: string, en: string) => (lang === 'my' ? my : en)
+  const span = 16 * 60
+  const progress = Math.min(100, ((minute - 6 * 60) / span) * 100)
 
   return (
     <footer className="ticker">
-      <div className="kpi">
-        <span className="kpi-label">Day</span>
-        <strong>{day}/30</strong>
+      <button type="button" className="btn yellow" onClick={togglePlay}>
+        {playing ? t('Pause', 'Pause') : t('Play', 'Play')}
+      </button>
+      {([1, 5, 20] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          className={`btn ${speed === value ? 'yellow' : ''}`}
+          onClick={() => setSpeed(value)}
+        >
+          {value}×
+        </button>
+      ))}
+      <div className="timeline">
+        <div className="timeline-fill" style={{ width: `${progress}%` }} />
+        <div className="timeline-marks">
+          {MARKS.map((hour) => (
+            <span key={hour}>{String(hour).padStart(2, '0')}</span>
+          ))}
+        </div>
       </div>
-      <div className="kpi">
-        <span className="kpi-label">Your cups sold</span>
-        <strong>{beat.salesToday}</strong>
-      </div>
-      <div className="kpi">
-        <span className="kpi-label">Visits to Bubble Lab</span>
-        <strong>{founderVisits}</strong>
-      </div>
-      <div className="kpi">
-        <span className="kpi-label">Aware</span>
-        <strong>{beat.awarePct}%</strong>
-      </div>
-      <div className="kpi">
-        <span className="kpi-label">WOM +/−</span>
-        <strong>
-          +{beat.womPositive} / −{beat.womNegative}
-        </strong>
-      </div>
-      <div className="kpi">
-        <span className="kpi-label">Running P/L</span>
-        <strong className={beat.profitRunning >= 0 ? 'pos' : 'neg'}>
-          {beat.profitRunning.toLocaleString()} Ks
-        </strong>
-      </div>
+      <strong className="clock">{clockLabel(minute)}</strong>
     </footer>
   )
 }

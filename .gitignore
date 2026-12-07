@@ -1,8 +1,13 @@
 # Dependencies & build
 web/node_modules/
+pitch/node_modules/
 web/dist/
 web/dist-ssr/
 *.local
+
+# API runtime
+server/__pycache__/
+server/data/
 
 # Logs
 logs/

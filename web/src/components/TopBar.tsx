@@ -1,65 +1,30 @@
 import { useSimulation } from '../state/SimulationContext'
-
-const EVENT_LABEL: Record<string, string> = {
-  payday: 'Payday',
-  power_cut: 'Power cut',
-  rain: 'Rain',
-  exam_week: 'Exam week',
-  hot: 'Hot day',
-}
+import { clockLabel } from '../sim/format'
 
 export function TopBar() {
-  const { idea, day, playing, speed, beat, setDay, togglePlay, setSpeed } = useSimulation()
+  const { minute, status, deciding, lang, setLang, run, begin } = useSimulation()
+  const cut = minute >= 18 * 60 && minute < 21 * 60
 
   return (
-    <header className="topbar">
-      <div className="brand-block">
-        <div className="brand">{idea.name}</div>
-        <div className="brand-sub">
-          {idea.product} · {idea.price.toLocaleString()} Ks · {idea.township}
+    <header className="dash-top">
+      <div>
+        <h1>Dashboard</h1>
+        <p>ဆေးတက္ကသိုလ် area · Chanayethazan · {clockLabel(minute)}</p>
+      </div>
+      <div className="run-tabs">
+        <button type="button" className={run === 'prerun' ? 'on' : ''} title="Pre-run, fast brain" onClick={() => begin('prerun')}>Shop A</button>
+        <button type="button" className={run === 'live' ? 'on' : ''} title="Live day" onClick={() => begin('live')}>Shop B</button>
+      </div>
+      <div className="top-pills">
+        <div className="lang-toggle dark">
+          <button type="button" className={lang === 'my' ? 'active' : ''} onClick={() => setLang('my')}>မြန်မာ</button>
+          <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
         </div>
-      </div>
-
-      <div className="playback">
-        <button type="button" onClick={togglePlay} className="btn primary">
-          {playing ? 'Pause' : 'Play'}
-        </button>
-        <button
-          type="button"
-          className={`btn ${speed === 1 ? 'active' : ''}`}
-          onClick={() => setSpeed(1)}
-        >
-          1×
-        </button>
-        <button
-          type="button"
-          className={`btn ${speed === 5 ? 'active' : ''}`}
-          onClick={() => setSpeed(5)}
-        >
-          5×
-        </button>
-        <label className="day-label">
-          Day {day}/30
-          <input
-            type="range"
-            min={1}
-            max={30}
-            value={day}
-            onChange={(e) => setDay(Number(e.target.value))}
-          />
-        </label>
-      </div>
-
-      <div className="event-chips">
-        {beat.events.length === 0 ? (
-          <span className="chip muted">Quiet day</span>
-        ) : (
-          beat.events.map((ev) => (
-            <span key={ev} className={`chip event-${ev}`}>
-              {EVENT_LABEL[ev] ?? ev}
-            </span>
-          ))
-        )}
+        <span className="pill">{cut ? 'Power cut 18:00–21:00' : 'Day 27 · sunny'}</span>
+        <span className={`pill brain ${status.mode === 'qwen' ? 'live' : ''}`}>
+          {status.mode === 'qwen' ? 'Qwen 4B · GPU' : status.label}
+        </span>
+        {deciding && <span className="pill deciding">{deciding}</span>}
       </div>
     </header>
   )

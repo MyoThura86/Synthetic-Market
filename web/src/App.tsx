@@ -1,23 +1,64 @@
 import { BottomTicker } from './components/BottomTicker'
+import { Evidence } from './components/Evidence'
+import { Interview } from './components/Interview'
+import { Landing } from './components/Landing'
 import { MapStage } from './components/MapStage'
-import { SideDrawer } from './components/SideDrawer'
+import { QuickSim } from './components/QuickSim'
+import { Results } from './components/Results'
+import { Sidebar } from './components/Sidebar'
+import { StatRow } from './components/StatRow'
 import { TopBar } from './components/TopBar'
-import { SimulationProvider } from './state/SimulationContext'
+import { WhatIf } from './components/WhatIf'
+import { SimulationProvider, useSimulation } from './state/SimulationContext'
 import './App.css'
 
-function App() {
+function Feature() {
+  const { panel } = useSimulation()
+  if (panel === 'results') return <Results />
+  if (panel === 'whatif') return <WhatIf />
+  if (panel === 'interview') return <Interview />
+  if (panel === 'evidence') return <Evidence />
+  return null
+}
+
+function Shell() {
+  const { screen, panel } = useSimulation()
+  if (screen === 'landing') return <Landing />
+
   return (
-    <SimulationProvider>
-      <div className="app-shell">
-        <TopBar />
-        <div className="main-row">
+    <div className="studio">
+      <Sidebar />
+      <div className="studio-main">
+        <div className="dash-strip">
+          <TopBar />
+          <StatRow />
+        </div>
+        <div className="stage-row">
           <MapStage />
-          <SideDrawer />
+          {panel === 'sim' ? <QuickSim /> : (
+            <aside className="quick feature">
+              <header>
+                {panel === 'results' && 'Day report'}
+                {panel === 'whatif' && 'What-if'}
+                {panel === 'interview' && 'Ask someone'}
+                {panel === 'evidence' && 'Evidence'}
+              </header>
+              <div className="quick-body">
+                <Feature />
+              </div>
+            </aside>
+          )}
         </div>
         <BottomTicker />
       </div>
-    </SimulationProvider>
+    </div>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <SimulationProvider>
+      <Shell />
+    </SimulationProvider>
+  )
+}

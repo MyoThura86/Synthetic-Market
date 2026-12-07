@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "name": "University of Medicine, Mandalay walkable catchment",
+    "name_my": "ဆေးတက္ကသိုလ် (မန္တလေး) ပတ်ဝန်းကျင်",
+    "anchor": [96.094, 21.9745],
+    "bbox": [96.086, 21.967, 96.102, 21.982],
+    "note": "29th–33rd × 71st–76th streets, Chanayethazan. Not the whole city, and not Mandalay University."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "study-area",
+        "name": "UMM walkable catchment",
+        "name_my": "ဆေးတက္ကသိုလ် ပတ်ဝန်းကျင်"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [96.086, 21.967],
+            [96.102, 21.967],
+            [96.102, 21.982],
+            [96.086, 21.982],
+            [96.086, 21.967]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "campus",
+        "name": "University of Medicine, Mandalay",
+        "name_my": "ဆေးတက္ကသိုလ် (မန္တလေး)",
+        "address": "30th Street, between 73rd and 74th Streets, Chanayethazan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [96.094, 21.9745]
+      }
+    }
+  ]
+}
