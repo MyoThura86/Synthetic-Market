@@ -19,7 +19,7 @@ export function StatRow() {
       <article>
         <p>Decisions</p>
         <strong>{decided}</strong>
-        <span>{status.mode === 'qwen' ? 'answered by Qwen' : 'answered by the fast brain'}</span>
+        <span>{status.mode === 'qwen' ? 'answered by Qwen' : 'from today\'s choices'}</span>
       </article>
     </section>
   )

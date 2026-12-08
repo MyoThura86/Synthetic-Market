@@ -78,7 +78,7 @@ export function Results() {
       <p>{t('ဆေးတက္ကသိုလ် ဧရိယာ · နေ့တစ်နေ့ · နမူနာလူ ၆၀', 'University of Medicine area · one day · 60 demo people')}</p>
       <p>{t('ဈေး', 'Price')} {price.toLocaleString('en-US')} {t('ကျပ်', 'Ks')} · {power === 'none' ? t('မီးအရန် မရှိ', 'No backup power') : power === 'solar' ? t('ဆိုလာ', 'Solar') : t('မီးစက်', 'Generator')}</p>
       <p><strong>{cups}</strong> {t('ခွက်', 'cups')} · <strong>{revenue.toLocaleString('en-US')}</strong> {t('ကျပ်', 'Ks')} · {cups} / {decided.length}</p>
-      <p>{status.mode === 'qwen' ? 'Qwen 4B · GPU' : t('အမြန်ဦးနှောက်', 'Fast brain')}</p>
+      {status.mode === 'qwen' && <p>Qwen 4B · GPU</p>}
       <h2>{t('ဘာကြောင့် မလာကြတာလဲ', 'Why people did not come')}</h2>
       <ul>
         {rows.map(([key, count]) => (

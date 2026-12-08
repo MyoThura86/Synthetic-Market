@@ -25,8 +25,6 @@ function Feature() {
 function Shell() {
   const { screen, panel } = useSimulation()
   if (screen === 'landing') return <Landing />
-  if (screen === 'login') return <Login />
-  if (screen === 'signup') return <Signup />
 
   const fullPage = panel !== 'sim' && panel !== 'results' && panel !== 'whatif' && panel !== 'interview' && panel !== 'evidence'
 

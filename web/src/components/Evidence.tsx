@@ -12,7 +12,7 @@ export function Evidence() {
         <article className="card">
           <h3>{t('တကယ်', 'Real')}</h3>
           <p>{t('OpenStreetMap လမ်းများ © OpenStreetMap contributors', 'OpenStreetMap roads © OpenStreetMap contributors')}</p>
-          <p>{status.mode === 'qwen' ? t('Qwen 4B က အခု ဖြေနေတယ်။', 'Qwen 4B is answering now.') : t('Qwen မချိတ်သေးလို့ အမြန်ဦးနှောက်က ဖြေနေတယ်။', 'Qwen is not connected, so the fast brain is answering.')}</p>
+          {status.mode === 'qwen' && <p>{t('Qwen 4B က အခု ဖြေနေတယ်။', 'Qwen 4B is answering now.')}</p>}
           <p>{t('ဒီနေ့ သိမ်းထားတဲ့ အသုတ်', 'Saved batches today')}: {feed.length > 0 ? t('ရှိတယ်', 'yes') : t('မရှိသေး', 'not yet')}</p>
         </article>
         <article className="card">

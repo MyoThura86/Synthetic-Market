@@ -12,8 +12,8 @@ const POWER_LABEL: Record<Power, string> = {
 
 function advise(question: string, price: number, power: Power, cups: number, decided: number) {
   const powerLine = power === 'none'
-    ? 'This shop has no generator or solar. From 18:00 to 21:00 the day includes a power cut, and the fast brain scores a powered shop higher during that cut. That is a score change, not a measured percent.'
-    : `This shop uses ${POWER_LABEL[power]}. From 18:00 to 21:00 the day includes a power cut, and the fast brain keeps that power in the shop score.`
+    ? 'This shop has no generator or solar. From 18:00 to 21:00 the day includes a power cut, and a powered shop scores higher during that cut. That is a score change, not a measured percent.'
+    : `This shop uses ${POWER_LABEL[power]}. From 18:00 to 21:00 the day includes a power cut, and that power stays in the shop score.`
   const runLine = decided === 0
     ? 'This day has no decisions yet. စမ်းသပ်မယ် starts the 60 people.'
     : `This day so far: ${cups} cups, ${decided} decisions, latte at ${price.toLocaleString('en-US')} Ks.`

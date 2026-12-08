@@ -9,7 +9,7 @@ const POWERS: { value: Power; label: string }[] = [
 ]
 
 export function QuickSim() {
-  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setFollow, follow, setPlacing, placing, run } = useSimulation()
+  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setFollow, follow, setPlacing, placing } = useSimulation()
   const selected = people.find((person) => person.id === selectedId) ?? null
 
   return (
@@ -25,7 +25,9 @@ export function QuickSim() {
             <p className="muted">{selected.age} · {selected.occupation} · survey profile {selected.sid} · name changed</p>
             <p>{selected.wallet.toLocaleString('en-US')} Ks · {selected.mood}</p>
             <div className="wallet-track"><i style={{ width: `${Math.min(100, Math.round((selected.wallet / 20000) * 100))}%` }} /></div>
-            <p className="muted">{selected.brain === 'qwen' ? 'Qwen 4B' : selected.brain === 'saved' ? 'Saved answer' : 'Fast brain'}{selected.memory ? ` · ${selected.memory}` : ''}</p>
+            {(selected.brain === 'qwen' || selected.brain === 'saved' || selected.memory) && (
+              <p className="muted">{[selected.brain === 'qwen' ? 'Qwen 4B' : selected.brain === 'saved' ? 'Saved answer' : '', selected.memory].filter(Boolean).join(' · ')}</p>
+            )}
             <div className="actions">
               <button type="button" className="btn" onClick={() => setPanel('interview')}>Ask</button>
               <button type="button" className={`btn ${follow ? 'yellow' : ''}`} onClick={() => setFollow(!follow)}>Follow</button>
@@ -77,11 +79,6 @@ export function QuickSim() {
               ))}
             </div>
             <p className="hint">မီးပြတ်ချိန် ဖောက်သည်တွေ လာဖို့ အရေးကြီး</p>
-            <p className="hint">
-              {run === 'prerun'
-                ? 'Shop A replays a fast-brain day. It is not a saved Qwen run.'
-                : 'Shop B asks the server. If Qwen is offline, the fast brain answers.'}
-            </p>
             <button type="button" className={`btn block ${placing ? 'yellow' : ''}`} onClick={() => setPlacing(!placing)}>
               {placing ? 'Click the map' : 'Move your shop'}
             </button>
@@ -99,7 +96,7 @@ export function QuickSim() {
           </>
         )}
         <div className="feed">
-          <p className="field-label">{deciding ?? 'Brain feed'}</p>
+          <p className="field-label">{deciding ?? 'Decisions'}</p>
           {feed.length === 0 && <p className="hint">People decide at 07:30, 12:30, 15:00, and 18:30.</p>}
           <ul>
             {feed.map((line) => (

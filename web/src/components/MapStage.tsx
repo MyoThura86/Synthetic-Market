@@ -52,7 +52,12 @@ export function MapStage() {
       maxZoom: 18,
     })
     mapRef.current = map
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map)
     L.control.zoom({ position: 'topright' }).addTo(map)
+    map.attributionControl.setPosition('bottomright')
     map.fitBounds(STUDY_BOUNDS, { padding: [4, 4] })
     map.on('click', (event) => {
       if (!placingRef.current) return
@@ -70,7 +75,7 @@ export function MapStage() {
         [21.9757, 96.0953],
         [21.9757, 96.0927],
       ],
-      { color: '#a33b2c', weight: 2, fillColor: '#a33b2c', fillOpacity: 0.28 },
+      { color: '#8d3a2e', weight: 1.5, fillColor: '#8d3a2e', fillOpacity: 0.08 },
     ).addTo(map)
     campus.bindTooltip('ဆေးတက္ကသိုလ် (မန္တလေး)', { permanent: true, direction: 'center', className: 'campus-tip' })
 
@@ -188,7 +193,6 @@ export function MapStage() {
           <span>{hover.person.reason || hover.person.state}</span>
         </div>
       )}
-      <p className="map-legend">demo shops · OSM roads · © OpenStreetMap contributors</p>
     </div>
   )
 }
@@ -200,9 +204,6 @@ async function loadRoads(map: L.Map) {
   for (const feature of data.features) {
     if (feature.properties.layer !== 'road' || feature.geometry.type !== 'LineString') continue
     const line = feature.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number])
-    const style = roadStyle(feature.properties.highway)
-    L.polyline(line, { color: '#c8bfb2', weight: style.weight + 2, opacity: 0.9, interactive: false }).addTo(map)
-    L.polyline(line, { color: style.color, weight: style.weight, opacity: 0.95, dashArray: style.dash, interactive: false }).addTo(map)
     const name = feature.properties.name
     if (!name || seen.has(name) || seen.size > 18 || !/\d/.test(name)) continue
     if (!/Street|လမ်း/.test(name) && !/Street|လမ်း/.test(feature.properties.name_my ?? '')) continue
@@ -220,16 +221,6 @@ async function loadRoads(map: L.Map) {
       }),
     }).addTo(map)
   }
-}
-
-function roadStyle(highway?: string) {
-  if (highway === 'primary' || highway === 'secondary' || highway === 'primary_link') {
-    return { color: '#fffdf8', weight: 5, dash: undefined }
-  }
-  if (highway === 'service' || highway === 'footway' || highway === 'track') {
-    return { color: '#efe6d4', weight: 1.4, dash: '2 6' }
-  }
-  return { color: '#fffdf8', weight: 2.4, dash: undefined }
 }
 
 function esc(value: string) {
@@ -360,8 +351,6 @@ function paintPeople(
     ctx.stroke()
   }
 
-  const brainX = rect.width - 28
-  const brainY = 18
   const told = new Set<string>()
   let arcs = 0
   for (const { person, x, y } of spots) {
@@ -384,34 +373,25 @@ function paintPeople(
     ctx.stroke()
     ctx.setLineDash([])
   }
-  if (spots.some((spot) => spot.person.state === 'deciding')) {
-    ctx.beginPath()
-    ctx.arc(brainX, brainY, 8 + Math.sin(now / 200) * 2, 0, Math.PI * 2)
-    ctx.fillStyle = 'rgba(15,106,98,0.9)'
-    ctx.fill()
-    for (const spot of spots) {
-      if (spot.person.state !== 'deciding') continue
-      ctx.beginPath()
-      ctx.moveTo(spot.x, spot.y)
-      ctx.lineTo(brainX, brainY)
-      ctx.strokeStyle = 'rgba(15,106,98,0.35)'
-      ctx.lineWidth = 1
-      ctx.stroke()
-    }
-  }
-
   for (const { person, x, y, phase } of spots) {
     const bought = person.state === 'buying' && person.choice === 'cafe_b'
     const headingYours = person.state === 'walking' && person.choice === 'cafe_b'
-    if (person.state === 'deciding' || headingYours) {
-      const readiness = person.state === 'deciding'
-        ? 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(now / 280 + phase))
-        : 0.9
+    const thinking = person.state === 'deciding'
+    const drawY = thinking ? y + Math.sin(now / 320 + phase) * 1.2 : y
+    if (thinking) {
+      const cycle = (now / 1200 + phase / (Math.PI * 2)) % 1
+      for (let ring = 0; ring < 2; ring += 1) {
+        const t = (cycle + ring * 0.5) % 1
+        ctx.beginPath()
+        ctx.arc(x, drawY, 3.5 + t * 13, 0, Math.PI * 2)
+        ctx.strokeStyle = `rgba(232,128,36,${(1 - t) * 0.7})`
+        ctx.lineWidth = 1.5
+        ctx.stroke()
+      }
+    } else if (headingYours) {
       ctx.beginPath()
-      ctx.arc(x, y, 8 + readiness * 7, 0, Math.PI * 2)
-      ctx.strokeStyle = person.state === 'deciding'
-        ? `rgba(15,106,98,${0.25 + readiness * 0.45})`
-        : `rgba(232,128,36,${0.15 + readiness * 0.35})`
+      ctx.arc(x, y, 11, 0, Math.PI * 2)
+      ctx.strokeStyle = 'rgba(232,128,36,0.4)'
       ctx.lineWidth = 1.5
       ctx.stroke()
     }
@@ -431,7 +411,7 @@ function paintPeople(
     ctx.save()
     if (dim) ctx.globalAlpha = 0.18
     ctx.beginPath()
-    ctx.arc(x, y, person.id === selectedId ? size + 2 : size, 0, Math.PI * 2)
+    ctx.arc(x, drawY, person.id === selectedId ? size + 2 : size, 0, Math.PI * 2)
     ctx.fillStyle = personColor(person)
     ctx.fill()
     if (bought) {
@@ -448,7 +428,7 @@ function paintPeople(
       ctx.globalAlpha = Math.max(0, 1 - age)
       ctx.fillStyle = '#E88024'
       ctx.font = '700 12px "Source Sans 3", sans-serif'
-      ctx.fillText('☕ +1', x + 8, y - 8 - age * 18)
+      ctx.fillText('☕ +1', x + 8, drawY - 8 - age * 18)
     }
     ctx.restore()
   }
@@ -461,7 +441,7 @@ function phaseOf(id: string) {
 }
 
 function personColor(person: Person) {
-  if (person.state === 'deciding') return '#0F6A62'
+  if (person.state === 'deciding') return '#161616'
   if (person.state === 'buying' && person.choice === 'cafe_b') return '#2E9E5B'
   if (person.choice === 'cafe_b') return '#E88024'
   if (person.choice === 'home') return '#D4443A'

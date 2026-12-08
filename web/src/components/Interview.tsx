@@ -72,7 +72,7 @@ export function Interview() {
               <div key={`${turn.q}-${index}`}>
                 <p className="chat-bubble user">{turn.q}</p>
                 <p className="chat-bubble bot">{turn.a}</p>
-                <p className="chat-source">{t('ဒီလူရဲ့ simulation ကနေ', 'From this person’s simulation')} · {selected.brain === 'qwen' ? 'Qwen' : t('အမြန်ဦးနှောက်', 'fast brain')}</p>
+                <p className="chat-source">{t('ဒီလူရဲ့ simulation ကနေ', 'From this person’s simulation')}{selected.brain === 'qwen' ? ' · Qwen' : ''}</p>
               </div>
             ))}
           </div>

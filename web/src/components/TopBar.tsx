@@ -12,7 +12,7 @@ export function TopBar() {
         <p>ဆေးတက္ကသိုလ် area · Chanayethazan · {clockLabel(minute)}</p>
       </div>
       <div className="run-tabs">
-        <button type="button" className={run === 'prerun' ? 'on' : ''} title="Pre-run, fast brain" onClick={() => begin('prerun')}>Shop A</button>
+        <button type="button" className={run === 'prerun' ? 'on' : ''} title="Replay this day" onClick={() => begin('prerun')}>Shop A</button>
         <button type="button" className={run === 'live' ? 'on' : ''} title="Live day" onClick={() => begin('live')}>Shop B</button>
       </div>
       <div className="top-pills">
@@ -21,9 +21,7 @@ export function TopBar() {
           <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
         </div>
         <span className="pill">{cut ? 'Power cut 18:00–21:00' : 'Day 27 · sunny'}</span>
-        <span className={`pill brain ${status.mode === 'qwen' ? 'live' : ''}`}>
-          {status.mode === 'qwen' ? 'Qwen 4B · GPU' : status.label}
-        </span>
+        {status.mode === 'qwen' && <span className="pill brain live">Qwen 4B · GPU</span>}
         {deciding && <span className="pill deciding">{deciding}</span>}
       </div>
     </header>
