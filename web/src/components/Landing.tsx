@@ -1,4 +1,4 @@
-import type { Power } from '../demo/types'
+import { PRICE_MAX, PRICE_MIN, type Power } from '../demo/types'
 import { Logo } from './Logo'
 import { useSimulation } from '../state/SimulationContext'
 
@@ -9,7 +9,7 @@ const POWERS: { value: Power; label: string }[] = [
 ]
 
 export function Landing() {
-  const { go, setPanel, price, setPrice, power, setPower, startDay } = useSimulation()
+  const { price, setPrice, power, setPower, startDay } = useSimulation()
 
   return (
     <div className="landing">
@@ -42,11 +42,11 @@ export function Landing() {
           >
             <label>
               Signature drink
-              <span className="hint">၅,၀၀၀ – ၁၀,၀၀၀ ကျပ် · 5,000–10,000 Ks</span>
+              <span className="hint">၅,၀၀၀ – ၂၀,၀၀၀ ကျပ် · 5,000–20,000 Ks</span>
               <input
                 type="number"
-                min={5000}
-                max={10000}
+                min={PRICE_MIN}
+                max={PRICE_MAX}
                 step={100}
                 value={price}
                 onChange={(event) => {
@@ -65,16 +65,6 @@ export function Landing() {
             </label>
             <div className="hero-actions">
               <button type="submit" className="btn yellow big">ဆိုင်အသစ် စမ်းသပ်မယ်</button>
-              <button
-                type="button"
-                className="btn big"
-                onClick={() => {
-                  setPanel('evidence')
-                  go('studio')
-                }}
-              >
-                ငါ့ရှိပြီးသားဆိုင် စစ်
-              </button>
             </div>
           </form>
           <div className="trust-strip">

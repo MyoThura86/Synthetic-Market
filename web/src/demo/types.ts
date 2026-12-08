@@ -110,6 +110,10 @@ export interface BrainStatus {
   label: string
 }
 
+/** Signature drink the owner can set. High enough that a normal week can cover monthly costs. */
+export const PRICE_MIN = 5000
+export const PRICE_MAX = 20000
+
 /** Model's spend levels, same as training: 0 nothing, 1 under 5,000 Ks, 2 5,000–10,000 Ks, 3 over 10,000 Ks. */
 export type SpendKey = '0' | '1' | '2' | '3'
 

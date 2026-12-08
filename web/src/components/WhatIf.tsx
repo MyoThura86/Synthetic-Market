@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Power } from '../demo/types'
+import { PRICE_MAX, PRICE_MIN, type Power } from '../demo/types'
 import { localDecide, outingFor } from '../sim/client'
 import { SLOTS, buildState, questionsFor, sampleChoice } from '../sim/format'
 import { useSimulation } from '../state/SimulationContext'
@@ -39,7 +39,7 @@ export function WhatIf() {
       <article className="card">
         <label className="slider-row">
           <span>{t('ဈေးနှုန်း', 'Price')}</span>
-          <input type="range" min={5000} max={10000} step={100} value={nextPrice} onChange={(event) => setNextPrice(Math.min(10000, Math.max(5000, Number(event.target.value))))} />
+          <input type="range" min={PRICE_MIN} max={PRICE_MAX} step={100} value={nextPrice} onChange={(event) => setNextPrice(Math.min(PRICE_MAX, Math.max(PRICE_MIN, Number(event.target.value))))} />
           <b>{nextPrice.toLocaleString('en-US')} Ks</b>
         </label>
         <div className="segment">

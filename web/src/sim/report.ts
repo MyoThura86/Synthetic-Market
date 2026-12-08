@@ -1,5 +1,5 @@
 import { places, shopDecor } from '../demo/places'
-import type { ChoiceKey, Person, Power } from '../demo/types'
+import { PRICE_MAX, PRICE_MIN, type ChoiceKey, type Person, type Power } from '../demo/types'
 
 const CUP_COST = 1800
 const RENT_MONTH = 700_000
@@ -94,9 +94,9 @@ export function weekPlan(people: Person[], price: number, power: Power, cups: nu
   const monthlyCups = cups > 0 ? Math.round(cups * (30 / 7)) : 0
   const overhead = RENT_MONTH + WAGES_MONTH + POWER_BILL
   const raw = monthlyCups > 0 ? CUP_COST + overhead / monthlyCups : price
-  const priceNext = Math.min(10000, Math.max(5000, Math.ceil(raw / 100) * 100))
+  const priceNext = Math.min(PRICE_MAX, Math.max(PRICE_MIN, Math.ceil(raw / 100) * 100))
   const profit = monthlyCups > 0 ? Math.round(monthlyCups * (priceNext - CUP_COST) - overhead) : 0
-  const uncovered = monthlyCups > 0 && CUP_COST + overhead / monthlyCups > 10000
+  const uncovered = monthlyCups > 0 && CUP_COST + overhead / monthlyCups > PRICE_MAX
   const ingredient = CUP_COST * monthlyCups
   const powerKey = powerKind === 'solar' ? 'solar' : 'generator'
   const costs: Array<{ key: 'decor' | 'aircon' | 'solar' | 'generator' | 'rent' | 'stock' | 'wages'; my: string; en: string; value: number }> = [

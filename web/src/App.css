@@ -172,7 +172,9 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   border: 2px solid var(--ink); border-radius: 16px; padding: 16px; margin: 0 0 12px; background: var(--cream);
 }
 .advisor-a { background: #efe7ff; }
-.advisor-ask { display: flex; gap: 8px; }
+.advisor-ask { display: flex; flex-wrap: wrap; gap: 8px; }
+.advisor-ask input { min-width: 0; flex: 1 1 180px; }
+.advisor-ask .btn { flex: 0 0 auto; }
 .advisor-ask input { flex: 1; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; }
 .eyebrow { letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
 .hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 8px; }

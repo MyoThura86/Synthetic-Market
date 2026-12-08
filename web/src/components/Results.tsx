@@ -1,5 +1,5 @@
 import { CHOICE_LABEL } from '../demo/places'
-import type { ChoiceKey } from '../demo/types'
+import { PRICE_MAX, type ChoiceKey } from '../demo/types'
 import { weekPlan } from '../sim/report'
 import { useSimulation } from '../state/SimulationContext'
 import { Mark } from './Icons'
@@ -34,7 +34,7 @@ export function Results() {
   const priceLine = cups === 0
     ? { my: 'ခွက်မရှိသေးလို့ ဈေးမပြင်ရသေးပါ။ Simulation ကို အရင်စလိုက်ပါ။', en: 'No cups yet, so there is no price change. Run the week first.' }
     : plan.uncovered
-      ? { my: `တစ်လ ခွက် ${plan.monthlyCups} ဆိုရင် ၁၀,၀၀၀ ကျပ်တောင် လစဉ်စရိတ် မကာမိသေးဘူး။ ဈေးကို ၁၀,၀၀၀ ထားပါ။ ခွက်ပိုရမှ အရင်းပြန်ရမယ်။`, en: `At ${plan.monthlyCups} cups a month, even 10,000 Ks does not cover the monthly costs. Set the price to 10,000 Ks. The capital comes back only after there are more cups.` }
+      ? { my: `တစ်လ ခွက် ${plan.monthlyCups} ဆိုရင် ၂၀,၀၀၀ ကျပ်တောင် လစဉ်စရိတ် မကာမိသေးဘူး။ ဈေးကို ၂၀,၀၀၀ ထားပါ။ ခွက်ပိုရမှ အရင်းပြန်ရမယ်။`, en: `At ${plan.monthlyCups} cups a month, even ${PRICE_MAX.toLocaleString('en-US')} Ks does not cover the monthly costs. Set the price to ${PRICE_MAX.toLocaleString('en-US')} Ks. The capital comes back only after there are more cups.` }
       : plan.priceNext === price
         ? { my: `Signature drink ${price.toLocaleString('en-US')} ကျပ်က ဒီအရင်းနဲ့ အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`, en: `The signature drink at ${price.toLocaleString('en-US')} Ks already fits this capital and makes a profit. Keep it.` }
         : { my: `Signature drink ကို ${price.toLocaleString('en-US')} ကနေ ${plan.priceNext.toLocaleString('en-US')} ကျပ် ပြောင်းပါ။ ဒီအရင်းထဲဝင်ပြီး အမြတ်ရနိုင်တယ်။`, en: `Change the signature drink from ${price.toLocaleString('en-US')} to ${plan.priceNext.toLocaleString('en-US')} Ks so it fits this capital and can make a profit.` }

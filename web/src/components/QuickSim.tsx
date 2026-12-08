@@ -1,6 +1,6 @@
 import { jobLabel } from '../demo/people'
 import { CHOICE_LABEL } from '../demo/places'
-import type { Power, SpendKey } from '../demo/types'
+import { PRICE_MAX, PRICE_MIN, type Power, type SpendKey } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
 
 const POWERS: { value: Power; label: string }[] = [
@@ -92,12 +92,12 @@ export function QuickSim() {
           <>
             <label>
               Signature drink
-              <span className="hint">၅,၀၀၀ – ၁၀,၀၀၀ ကျပ် · 5,000–10,000 Ks</span>
+              <span className="hint">၅,၀၀၀ – ၂၀,၀၀၀ ကျပ် · 5,000–20,000 Ks</span>
               <strong>{price.toLocaleString('en-US')} Ks</strong>
               <input
                 type="number"
-                min={5000}
-                max={10000}
+                min={PRICE_MIN}
+                max={PRICE_MAX}
                 step={100}
                 value={price}
                 onChange={(event) => {
@@ -105,7 +105,7 @@ export function QuickSim() {
                   if (Number.isFinite(next)) setPrice(next)
                 }}
               />
-              <input type="range" min={5000} max={10000} step={100} value={price} onChange={(event) => setPrice(Number(event.target.value))} />
+              <input type="range" min={PRICE_MIN} max={PRICE_MAX} step={100} value={price} onChange={(event) => setPrice(Number(event.target.value))} />
             </label>
             <p className="field-label">မီးစက် / ဆိုလာ</p>
             <div className="segment">

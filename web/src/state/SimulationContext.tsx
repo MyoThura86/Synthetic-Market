@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { YOUR_SHOP, choicePlaces } from '../demo/places'
 import { createPeople } from '../demo/people'
-import type { BrainStatus, ChoiceKey, FeedLine, Person, Power } from '../demo/types'
+import { PRICE_MAX, PRICE_MIN, type BrainStatus, type ChoiceKey, type FeedLine, type Person, type Power } from '../demo/types'
 import { decide, fetchStatus, localDecide, outingFor, reasonFor } from '../sim/client'
 import {
   SLOTS,
@@ -384,7 +384,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         setSpeedState(next)
       },
       setPrice: (next) => {
-        const clamped = Math.min(10000, Math.max(5000, Math.round(next / 100) * 100))
+        const clamped = Math.min(PRICE_MAX, Math.max(PRICE_MIN, Math.round(next / 100) * 100))
         priceRef.current = clamped
         setPriceState(clamped)
       },

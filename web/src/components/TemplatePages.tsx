@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AGENT_COUNT } from '../demo/people'
 import { CHOICE_LABEL, places } from '../demo/places'
-import type { ChoiceKey, Power } from '../demo/types'
+import { PRICE_MAX, PRICE_MIN, type ChoiceKey, type Power } from '../demo/types'
 import { weekPlan } from '../sim/report'
 import { useSimulation } from '../state/SimulationContext'
 import { Mark, type MarkName } from './Icons'
@@ -13,15 +13,83 @@ const POWER_LABEL: Record<Power, string> = {
   solar: 'ဆိုလာ + ဘက်ထရီ',
 }
 
-function advise(question: string, price: number, power: Power, cups: number, decided: number) {
-  const powerLine = power === 'none'
-    ? 'This shop has no generator or solar. Some evenings in the week include a power cut, and a powered shop scores higher during that cut. That is a score change, not a measured accuracy.'
-    : `This shop uses ${POWER_LABEL[power]}. Some evenings in the week include a power cut, and that power stays in the shop score.`
-  const runLine = decided === 0
-    ? 'This day has no decisions yet. စမ်းသပ်မယ် starts the 60 people.'
-    : `This day so far: ${cups} cups, ${decided} decisions, latte at ${price.toLocaleString('en-US')} Ks.`
-  const asked = question.trim()
-  return `${asked ? `About “${asked}”: ` : ''}${powerLine} The map is the University of Medicine, Mandalay study area. ${runLine}`
+type DemoTurn = { qMy: string; qEn: string; aMy: string; aEn: string }
+
+function demoTurns(price: number, power: Power, cups: number, people: ReturnType<typeof useSimulation>['people']): DemoTurn[] {
+  const plan = weekPlan(people, price, power, cups)
+  const money = (value: number) => value.toLocaleString('en-US')
+  const powerMy = power === 'none' ? 'မီးအရန် မရှိ' : POWER_LABEL[power]
+  const powerEn = power === 'none' ? 'no backup power' : power
+  const complaints = plan.complaints
+  const complaintMy = complaints.length === 0
+    ? 'မဆုံးဖြတ်ရသေးဘူး။ Simulation ကို အရင်စလိုက်ပါ။'
+    : complaints.map((item) => `${item.my} (${item.n})`).join(' ')
+  const complaintEn = complaints.length === 0
+    ? 'No decisions yet. Run the week first.'
+    : complaints.map((item) => `${item.en} (${item.n})`).join(' ')
+  const priceMy = cups === 0
+    ? `၅,၀၀၀ ကနေ ၂၀,၀၀၀ ကျပ်ကြားထားပါ။ အခု ${money(price)} ကျပ်။ ခွက်မရသေးလို့ ဈေးအသစ် မပြောနိုင်သေးပါ။`
+    : plan.uncovered
+      ? `တစ်လ ခွက် ${plan.monthlyCups} ဆိုရင် ၂၀,၀၀၀ ကျပ်တောင် လစဉ်စရိတ် မကာမိသေးဘူး။ ဈေးကို ၂၀,၀၀၀ ထားပါ။`
+      : plan.priceNext === price
+        ? `အခု ${money(price)} ကျပ်က ဒီအရင်းနဲ့ အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`
+        : `အခု ${money(price)} ကျပ်ကနေ ${money(plan.priceNext)} ကျပ်လောက် ပြောင်းကြည့်ပါ။`
+  const priceEn = cups === 0
+    ? `Keep it between ${money(PRICE_MIN)} and ${money(PRICE_MAX)} Ks. It is ${money(price)} Ks now. No cups yet, so there is no new price.`
+    : plan.uncovered
+      ? `At ${plan.monthlyCups} cups a month, even ${money(PRICE_MAX)} Ks does not cover the monthly cost. Set the price to ${money(PRICE_MAX)} Ks.`
+      : plan.priceNext === price
+        ? `${money(price)} Ks already fits this capital and makes a profit. Keep it.`
+        : `Try moving it from ${money(price)} Ks to about ${money(plan.priceNext)} Ks.`
+
+  return [
+    {
+      qMy: 'ဆိုင်ကို ဘယ်နေရာမှာ ဖွင့်ရမလဲ?',
+      qEn: 'Where should this shop open?',
+      aMy: 'မြေပုံက ဆေးတက္ကသိုလ် (မန္တလေး) ပတ်ဝန်းကျင် လမ်းတွေပါ။ သင့်ဆိုင်က ခြံဝင်းအပြင်၊ တောင်ဘက်လမ်းပေါ်မှာ စထားတယ်။ လမ်းရွှေ့ပြီး တစ်ပတ် simulation ပြေးကြည့်ပါ။ ဘယ်လမ်းက အကောင်းဆုံးလဲဆိုတာ မတိုင်းရသေးပါ။',
+      aEn: 'The map is the streets around the University of Medicine, Mandalay. Your shop starts on the street south of the campus. Move it and run a week. The best corner is not measured yet.',
+    },
+    {
+      qMy: 'မီးစက် ထားမလား၊ ဆိုလာ ထားမလား?',
+      qEn: 'Generator or solar?',
+      aMy: `ညနေတချို့မှာ မီးပြတ်တယ်။ မီးအရန်ရှိတဲ့ဆိုင်ကို အဲဒီအချိန် လူတွေ ပိုရွေးတယ်။ အခု သင့်ဆိုင်က ${powerMy}။ မီးစက်နဲ့ ဆိုလာ နှစ်ခုလုံး မတပ်ပါနဲ့။ တစ်ခုပဲ ရွေးပါ။`,
+      aEn: `Some evenings have a power cut, and people lean toward a shop that stays lit. Yours has ${powerEn}. Install a generator or solar, not both.`,
+    },
+    {
+      qMy: 'Signature drink ဈေး ဘယ်လောက်ထားရမလဲ?',
+      qEn: 'What should the signature drink cost?',
+      aMy: priceMy,
+      aEn: priceEn,
+    },
+    {
+      qMy: 'လူတွေ ဘာလို့ မလာကြတာလဲ?',
+      qEn: 'Why are people not coming?',
+      aMy: complaintMy,
+      aEn: complaintEn,
+    },
+    {
+      qMy: 'ဆိုင်ဖွင့်ဖို့ အရင်း ဘယ်လောက်လိုလဲ?',
+      qEn: 'How much capital does opening need?',
+      aMy: `အရင်းအနှီး ${money(plan.capital)} ကျပ်ခန့်။ အလှဆင်၊ လေအေးစက် ${plan.aircons} လုံး၊ ${plan.powerKind === 'solar' ? 'ဆိုလာ' : 'မီးစက်'} တစ်ခု၊ အငှား ၄ လ၊ ကုန်ပစ္စည်း၊ ပထမ ၂ လ လုပ်အားခ ပါဝင်တယ်။ လစဉ်စရိတ်က သီးသန့်ပါ။ ဒါက ခန့်မှန်းချက်ပါ၊ တိုင်းထားတဲ့ ဘေလ် မဟုတ်ပါ။`,
+      aEn: `About ${money(plan.capital)} Ks. That covers decoration, ${plan.aircons} air conditioner${plan.aircons === 1 ? '' : 's'}, one ${plan.powerKind === 'solar' ? 'solar set' : 'generator'}, four months’ rent, stock, and two months of wages. The monthly cost is separate. This is a planning estimate, not a measured bill.`,
+    },
+  ]
+}
+
+function matchDemo(question: string, turns: DemoTurn[]) {
+  const text = question.toLowerCase()
+  const hit = (needles: string[], index: number) => needles.some((needle) => text.includes(needle)) ? turns[index] : null
+  return hit(['နေရာ', 'လမ်း', 'where', 'location'], 0)
+    ?? hit(['မီး', 'ဆိုလာ', 'generator', 'solar', 'power'], 1)
+    ?? hit(['ဈေး', 'စျေး', 'price', 'drink', 'signature'], 2)
+    ?? hit(['မလာ', 'တိုင်', 'why', 'complaint'], 3)
+    ?? hit(['အရင်း', 'capital', 'cost', 'ငွေ'], 4)
+    ?? {
+      qMy: question,
+      qEn: question,
+      aMy: 'ဒီနမူနာက နေရာ၊ မီး၊ ဈေး၊ မလာတဲ့အကြောင်း၊ အရင်း ဒီငါးခုပဲ ဖြေပါတယ်။',
+      aEn: 'This demo only answers place, power, price, why people stay away, and capital.',
+    }
 }
 
 const SETTINGS = ['General', 'Simulation', 'Notification'] as const
@@ -51,22 +119,30 @@ export function SettingsPage() {
   )
 }
 
+function Bilingual({ my, en }: { my: string; en: string }) {
+  return <p className="bi"><span>{my}</span><span>{en}</span></p>
+}
+
 export function AdvisorPage() {
   const { price, power, cups, people } = useSimulation()
-  const decided = people.filter((person) => person.probs).length
+  const samples = demoTurns(price, power, cups, people)
   const [draft, setDraft] = useState('')
-  const [turns, setTurns] = useState<Array<{ q: string; a: string }>>([])
-  const opening = advise('', price, power, cups, decided)
+  const [extra, setExtra] = useState<DemoTurn[]>([])
 
   return (
     <section className="template-page">
       <h2>AI Business Advisor</h2>
-      <article className="advisor-q">Where should this shop open, and does power matter?</article>
-      <article className="advisor-a">{opening}</article>
-      {turns.map((turn) => (
-        <div key={turn.q}>
-          <article className="advisor-q">{turn.q}</article>
-          <article className="advisor-a">{turn.a}</article>
+      <p className="lede">Demo questions from this simulation. · ဒီ simulation ကနေ နမူနာမေးခွန်း။</p>
+      {samples.map((turn) => (
+        <div key={turn.qEn}>
+          <article className="advisor-q"><Bilingual my={turn.qMy} en={turn.qEn} /></article>
+          <article className="advisor-a"><Bilingual my={turn.aMy} en={turn.aEn} /></article>
+        </div>
+      ))}
+      {extra.map((turn, index) => (
+        <div key={`${turn.qMy}-${index}`}>
+          <article className="advisor-q"><Bilingual my={turn.qMy} en={turn.qEn} /></article>
+          <article className="advisor-a"><Bilingual my={turn.aMy} en={turn.aEn} /></article>
         </div>
       ))}
       <form
@@ -75,13 +151,13 @@ export function AdvisorPage() {
           event.preventDefault()
           const q = draft.trim()
           if (!q) return
-          setTurns((current) => [...current, { q, a: advise(q, price, power, cups, decided) }])
+          setExtra((current) => [...current, matchDemo(q, samples)])
           setDraft('')
         }}
       >
         <input
           value={draft}
-          placeholder="Ask about price, power, or this day"
+          placeholder="မေးကြည့်ပါ · Ask a demo question"
           onChange={(event) => setDraft(event.target.value)}
         />
         <button type="submit" className="btn yellow">Ask</button>
