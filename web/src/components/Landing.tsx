@@ -41,7 +41,7 @@ export function Landing() {
             }}
           >
             <label>
-              ပင်မသောက် — Latte ဈေး
+              အဓိကသောက်စရာ — Latte ဈေး
               <span className="hint">မန္တလေးမှာ ပုံမှန် ၅,၆၀၀ – ၈,၀၀၀ ကျပ်</span>
               <input
                 type="number"

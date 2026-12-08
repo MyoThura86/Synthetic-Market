@@ -17,7 +17,7 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <button type="button" className="logo-home" onClick={() => go('landing')}>
-        <Logo light title="Mandalay Coffee" />
+        <Logo title="Mandalay Coffee" />
       </button>
       <nav className="side-nav" aria-label="Studio">
         <button type="button" className="nav-item" onClick={() => go('landing')}>

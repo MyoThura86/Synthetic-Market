@@ -85,7 +85,7 @@ export function Results() {
           <li key={key}>{CHOICE_LABEL[key]} — {count}</li>
         ))}
       </ul>
-      <p>{t('လမ်းများက OpenStreetMap။ ဆိုင်နဲ့ လူပရိုဖိုင်က နမူနာ။ ဒီစာရွက်က ဒီပြေးမှုကနေ။', 'Streets are OpenStreetMap. Shops and profiles are demo. This page is from this run.')}</p>
+      <p>{t('လမ်းများက OpenStreetMap။ ဆိုင်နဲ့ လူ ကိုယ်ရေးအချက်အလက်က နမူနာ။ ဒီစာရွက်က ဒီပြေးမှုကနေ။', 'Streets are OpenStreetMap. Shops and profiles are demo. This page is from this run.')}</p>
     </section>
     </>
   )
