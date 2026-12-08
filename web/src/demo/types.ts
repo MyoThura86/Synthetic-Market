@@ -75,6 +75,13 @@ export interface Person {
   state: PersonState
   choice: ChoiceKey | null
   probs: Partial<Record<ChoiceKey, number>> | null
+  /** Last model answer: chance of going with friends (0–1). */
+  friendsChance: number | null
+  /** Last model answer: chance of each spend level. */
+  spendChances: Partial<Record<SpendKey, number>> | null
+  /** What happened on the last outing (picked from the chances above). */
+  withFriends: boolean
+  spendLevel: number
   brain: BrainName | null
   reason: string
   sentState: string
@@ -101,9 +108,17 @@ export interface BrainStatus {
   label: string
 }
 
+/** Model's spend levels, same as training: 0 nothing, 1 under 5,000 Ks, 2 5,000–10,000 Ks, 3 over 10,000 Ks. */
+export type SpendKey = '0' | '1' | '2' | '3'
+
 export interface DecideAnswer {
   id: string
+  /** "where" question: chance of each place. */
   probabilities: Partial<Record<ChoiceKey, number>>
+  /** "with_friends" question: chance (0–1) that this person goes with friends. */
+  with_friends?: number
+  /** "spend" question: chance of each spend level. */
+  spend?: Partial<Record<SpendKey, number>>
   elapsed_ms: number
 }
 

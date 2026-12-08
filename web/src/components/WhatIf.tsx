@@ -17,7 +17,7 @@ function replayCups(people: ReturnType<typeof useSimulation>['people'], price: n
       const choice = sampleChoice(answer.probabilities, `${answer.id}-${slot}`)
       if (choice !== 'cafe_b') continue
       const state = items.find((item) => item.id === answer.id)?.state ?? ''
-      cups += outingFor(state, choice, price).cups
+      cups += outingFor(state, choice, price, answer).cups
     }
   }
   return cups

@@ -1,4 +1,4 @@
-import type { BrainStatus, ChoiceKey, DecideResult, Person } from '../demo/types'
+import type { BrainStatus, ChoiceKey, DecideAnswer, DecideResult, Person, SpendKey } from '../demo/types'
 import { hashUnit } from './format'
 
 export interface DecideItem {
@@ -46,9 +46,37 @@ export function localDecide(items: DecideItem[]): DecideResult {
     answers: items.map((item) => ({
       id: item.id,
       probabilities: scoreState(item.state, item.questions),
+      with_friends: fastFriends(item.state),
+      spend: fastSpend(item.state),
       elapsed_ms: 8,
     })),
   }
+}
+
+/** Fast-brain guess for "with_friends" (same rule as server/app.py). */
+function fastFriends(state: string) {
+  const social = Number(state.match(/social (\d)\/5/)?.[1] ?? 3)
+  const invite = /Social event: friend_invite/.test(state) ? 0.2 : 0
+  return Math.round(Math.min(0.9, Math.max(0.05, 0.12 + 0.13 * (social - 1) + invite)) * 1000) / 1000
+}
+
+/** Fast-brain guess for "spend" (same rule as server/app.py). */
+function fastSpend(state: string): Partial<Record<SpendKey, number>> {
+  const wallet = Number(state.match(/Wallet: (\d+)/)?.[1] ?? 10000)
+  const weekly = Number(state.match(/Spends about (\d+) Ks a week/)?.[1] ?? 20000)
+  const cafes = Number(state.match(/visits cafés (\d+) times/)?.[1] ?? 2)
+  const teas = Number(state.match(/tea shops (\d+) times/)?.[1] ?? 2)
+  const perOuting = weekly / Math.max(1, cafes + teas)
+  let center = perOuting < 5000 ? 1 : perOuting <= 10000 ? 2 : 3
+  if (wallet < 5000) center = 1
+  const raw: Record<SpendKey, number> = { '0': 0.1, '1': 0, '2': 0, '3': 0 }
+  for (const level of [1, 2, 3]) {
+    raw[String(level) as SpendKey] = level === center ? 0.6 : Math.abs(level - center) === 1 ? 0.15 : 0.03
+  }
+  const total = Object.values(raw).reduce((sum, value) => sum + value, 0)
+  const out: Partial<Record<SpendKey, number>> = {}
+  for (const [key, value] of Object.entries(raw)) out[key as SpendKey] = Math.round((value / total) * 1000) / 1000
+  return out
 }
 
 function scoreState(state: string, questions: string): Partial<Record<ChoiceKey, number>> {
@@ -120,15 +148,43 @@ export function reasonFor(person: Person, choice: ChoiceKey, minute: number, you
   return 'ဒီရွေးချယ်မှုက အမှတ်အများဆုံး။'
 }
 
-export function outingFor(state: string, choice: ChoiceKey, shopPrice: number) {
-  if (choice === 'home' || shopPrice <= 0) return { withFriends: false, spendLevel: 0, spent: 0, cups: 0 }
+/** Typical Ks for each spend level the model answers (level 1 = "under 5,000 Ks", …). */
+const LEVEL_BUDGET: Record<number, number> = { 1: 4000, 2: 7500, 3: 12500 }
+
+/**
+ * Turn the model's three answers into what happens on this outing.
+ * - where        → already picked (`choice`)
+ * - with_friends → roll against the model's chance
+ * - spend        → pick a level from the model's chances (levels 1–3, because the person is going out)
+ * Cups = what that spend buys at this shop's price (at least 1; at least 2 with friends),
+ * never more than the wallet allows. Without model answers, the fast-brain guesses are used.
+ */
+export function outingFor(state: string, choice: ChoiceKey, shopPrice: number, answer?: Pick<DecideAnswer, 'with_friends' | 'spend'>) {
+  const friendsChance = answer?.with_friends ?? fastFriends(state)
+  const spendChances = answer?.spend ?? fastSpend(state)
+  if (choice === 'home' || shopPrice <= 0) {
+    return { withFriends: false, spendLevel: 0, spent: 0, cups: 0, friendsChance, spendChances }
+  }
   const wallet = Number(state.match(/Wallet: (\d+)/)?.[1] ?? 0)
-  const social = Number(state.match(/social (\d)\/5/)?.[1] ?? 3)
-  const roll = hashUnit(`${state}:${choice}:outing`)
-  const withFriends = social >= 4 ? roll > 0.35 : social <= 2 ? roll > 0.82 : roll > 0.58
-  const affordable = Math.min(withFriends ? 2 : 1, Math.floor(wallet / shopPrice))
-  const spent = affordable * shopPrice
-  const cups = choice === 'cafe_b' ? affordable : 0
-  const spendLevel = spent <= 0 ? 0 : spent < 5000 ? 1 : spent <= 10000 ? 2 : 3
-  return { withFriends, spendLevel, spent, cups }
+  const withFriends = hashUnit(`${state}:${choice}:friends`) < friendsChance
+
+  const levels = [1, 2, 3].map((level) => ({ level, p: spendChances[String(level) as SpendKey] ?? 0 }))
+  const total = levels.reduce((sum, item) => sum + item.p, 0)
+  let spendLevel = 1
+  if (total > 0) {
+    let cursor = hashUnit(`${state}:${choice}:spend`) * total
+    for (const item of levels) {
+      cursor -= item.p
+      if (cursor <= 0) {
+        spendLevel = item.level
+        break
+      }
+    }
+  }
+
+  const wanted = Math.max(withFriends ? 2 : 1, Math.floor(LEVEL_BUDGET[spendLevel] / shopPrice))
+  const bought = Math.min(wanted, Math.floor(wallet / shopPrice))
+  const spent = bought * shopPrice
+  const cups = choice === 'cafe_b' ? bought : 0
+  return { withFriends, spendLevel, spent, cups, friendsChance, spendChances }
 }
