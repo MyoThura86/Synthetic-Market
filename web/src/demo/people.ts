@@ -179,10 +179,10 @@ export function createPeople(count = AGENT_COUNT): Person[] {
 function homeFor(rng: () => number, group: Person['group']) {
   const between = (min: number, max: number) => min + rng() * (max - min)
   if (group === 'student') {
-    return { lat: between(21.9698, 21.9732), lng: between(96.0895, 96.0965) }
+    return { lat: between(21.9682, 21.9772), lng: between(96.0872, 96.1004) }
   }
   if (group === 'worker') {
-    return { lat: between(21.9748, 21.9795), lng: between(96.0955, 96.1005) }
+    return { lat: between(21.9728, 21.9812), lng: between(96.0878, 96.1012) }
   }
-  return { lat: between(21.9682, 21.9805), lng: between(96.0872, 96.1002) }
+  return { lat: between(21.9676, 21.9816), lng: between(96.0868, 96.1016) }
 }

@@ -2,6 +2,11 @@ import { useSimulation } from '../state/SimulationContext'
 import { clockLabel } from '../sim/format'
 
 const MARKS = [6, 9, 12, 15, 18, 22]
+const SPEEDS = [
+  { value: 1 as const, my: 'နှေး', en: 'Slow' },
+  { value: 5 as const, my: 'ပုံမှန်', en: 'Normal' },
+  { value: 20 as const, my: 'မြန်', en: 'Fast' },
+]
 
 export function BottomTicker() {
   const { minute, playing, speed, togglePlay, setSpeed, lang } = useSimulation()
@@ -11,20 +16,25 @@ export function BottomTicker() {
 
   return (
     <footer className="ticker">
-      <button type="button" className="btn yellow" onClick={togglePlay}>
-        {playing ? t('Pause', 'Pause') : t('Play', 'Play')}
+      <button type="button" className="btn yellow ticker-play" onClick={togglePlay} aria-pressed={playing}>
+        {playing ? t('ရပ်မယ်', 'Pause') : t('ဖွင့်မယ်', 'Play')}
       </button>
-      {([1, 5, 20] as const).map((value) => (
-        <button
-          key={value}
-          type="button"
-          className={`btn ${speed === value ? 'yellow' : ''}`}
-          onClick={() => setSpeed(value)}
-        >
-          {value}×
-        </button>
-      ))}
-      <div className="timeline">
+      <div className="speed-set" role="group" aria-label={t('အမြန်နှုန်း', 'Speed')}>
+        <span>{t('အမြန်နှုန်း', 'Speed')}</span>
+        {SPEEDS.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            className={speed === item.value ? 'on' : ''}
+            aria-pressed={speed === item.value}
+            onClick={() => setSpeed(item.value)}
+          >
+            {t(item.my, item.en)}
+            <small>{item.value}×</small>
+          </button>
+        ))}
+      </div>
+      <div className="timeline" aria-hidden="true">
         <div className="timeline-fill" style={{ width: `${progress}%` }} />
         <div className="timeline-marks">
           {MARKS.map((hour) => (

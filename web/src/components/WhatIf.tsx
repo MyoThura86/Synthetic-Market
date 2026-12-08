@@ -36,7 +36,7 @@ export function WhatIf() {
       <article className="card">
         <label className="slider-row">
           <span>{t('ဈေးနှုန်း', 'Price')}</span>
-          <input type="range" min={800} max={4500} step={100} value={nextPrice} onChange={(event) => setNextPrice(Number(event.target.value))} />
+          <input type="range" min={1600} max={9000} step={100} value={nextPrice} onChange={(event) => setNextPrice(Number(event.target.value))} />
           <b>{nextPrice.toLocaleString('en-US')} Ks</b>
         </label>
         <div className="segment">

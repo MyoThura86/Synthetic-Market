@@ -1,50 +1,116 @@
+import type { Power } from '../demo/types'
+import { Logo } from './Logo'
 import { useSimulation } from '../state/SimulationContext'
 
+const POWERS: { value: Power; label: string }[] = [
+  { value: 'none', label: 'မရှိ' },
+  { value: 'generator', label: 'မီးစက်' },
+  { value: 'solar', label: 'ဆိုလာ + ဘက်ထရီ' },
+]
+
 export function Landing() {
-  const { go } = useSimulation()
+  const { go, setPanel, price, setPrice, power, setPower, startDay } = useSimulation()
 
   return (
     <div className="landing">
       <header className="landing-nav">
-        <div className="logo">
-          <span className="logo-mark">☕</span>
-          <span>
-            ကူညီ
-            <small>Coffee Shop Simulator</small>
-          </span>
-        </div>
-        <button type="button" className="btn yellow" onClick={() => go('studio')}>
-          Get Started
-        </button>
+        <Logo title="Mandalay Coffee Shop Simulator" />
+        <nav className="landing-links">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <button type="button" className="btn yellow" onClick={startDay}>
+            Get Started
+          </button>
+        </nav>
       </header>
       <main className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">University of Medicine · Mandalay</p>
           <h1>
-            PLAN
+            သင့်ဆိုင်ကို <span className="accent">မဖွင့်ခင်</span>
             <br />
-            SIMULATE
-            <br />
-            OPEN
+            အရင်စမ်းသပ်ပါ
           </h1>
           <p className="lede">
-            Test a café on the real streets around ဆေးတက္ကသိုလ် before you spend the savings.
-            Sixty people. One decision brain.
+            မန္တလေးရဲ့ တကယ့်လူတွေရဲ့ ဆုံးဖြတ်ချက်တွေအပေါ် အခြေခံပြီး သင့်ဆိုင်စိတ်ကူးကို ရက် ၃၀ စမ်းသပ်ကြည့်ပါ။
           </p>
-          <button type="button" className="btn yellow big" onClick={() => go('studio')}>
-            Start the day
-          </button>
+          <form
+            className="hero-fields"
+            onSubmit={(event) => {
+              event.preventDefault()
+              startDay()
+            }}
+          >
+            <label>
+              ပင်မသောက် — Latte ဈေး
+              <span className="hint">မန္တလေးမှာ ပုံမှန် ၅,၆၀၀ – ၈,၀၀၀ ကျပ်</span>
+              <input
+                type="number"
+                min={1600}
+                max={9000}
+                step={100}
+                value={price}
+                onChange={(event) => {
+                  const next = Number(event.target.value)
+                  if (Number.isFinite(next)) setPrice(next)
+                }}
+              />
+            </label>
+            <label>
+              မီးစက် / ဆိုလာ
+              <span className="hint">မီးပြတ်ချိန် ဖောက်သည်တွေ လာဖို့ အရေးကြီး</span>
+              <select value={power} onChange={(event) => setPower(event.target.value as Power)}>
+                {POWERS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+            <div className="hero-actions">
+              <button type="submit" className="btn yellow big">ဆိုင်အသစ် စမ်းသပ်မယ်</button>
+              <button
+                type="button"
+                className="btn big"
+                onClick={() => {
+                  setPanel('evidence')
+                  go('studio')
+                }}
+              >
+                ငါ့ရှိပြီးသားဆိုင် စစ်
+              </button>
+            </div>
+          </form>
+          <div className="trust-strip">
+            <span><b>၆၀</b> ဆေးတက္ကသိုလ်ဝန်းကျင်က နမူနာလူ</span>
+            <span><b>၈</b> ကွင်းဆင်းနမူနာဆိုင်၊ သင့်ဆိုင် မပါသေး</span>
+            <span>ရောင်းအားကို ဒီနေ့စမ်းသပ်မှုကနေပဲ ရေတွက်တယ်</span>
+          </div>
         </div>
-        <svg className="shop-art" viewBox="0 0 420 320" role="img" aria-label="A small coffee shop">
-          <circle cx="300" cy="78" r="54" fill="#ffb703" />
-          <rect x="70" y="120" width="250" height="150" rx="8" fill="#fffdf8" stroke="#161616" strokeWidth="4" />
-          <path d="M70 120 L195 62 L320 120" fill="#6d4aff" stroke="#161616" strokeWidth="4" />
-          <rect x="96" y="148" width="78" height="58" fill="#ffe14a" stroke="#161616" strokeWidth="4" />
-          <rect x="196" y="148" width="92" height="122" fill="#161616" />
-          <text x="214" y="214" fill="#fffdf8" fontSize="18" fontFamily="Bricolage Grotesque, sans-serif">OPEN</text>
-          <text x="118" y="108" fill="#161616" fontSize="22" fontFamily="Bricolage Grotesque, sans-serif">COFFEE</text>
-        </svg>
+        <img className="hero-art" src="/hero-coffee.png?v=3" alt="A coffee shop with outdoor seats" />
       </main>
+      <section id="features" className="info-band">
+        <h2>Features</h2>
+        <div className="info-grid">
+          <article>
+            <h3>Location</h3>
+            <p>Compare streets around the University of Medicine before you commit a shop.</p>
+          </article>
+          <article>
+            <h3>Demand</h3>
+            <p>Forecast who shows up on paydays, hot days, exams, and power cuts.</p>
+          </article>
+          <article>
+            <h3>Plan</h3>
+            <p>Set the price, the seats, and whether a generator is worth it.</p>
+          </article>
+        </div>
+      </section>
+      <section id="how" className="info-band">
+        <h2>How it works</h2>
+        <ol className="steps">
+          <li><strong>Plan</strong> the shop: price, size, and power.</li>
+          <li><strong>Simulate</strong> a day with the people in the study area.</li>
+          <li><strong>Open</strong> where the demand holds up.</li>
+        </ol>
+      </section>
     </div>
   )
 }

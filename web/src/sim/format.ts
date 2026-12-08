@@ -113,18 +113,30 @@ export function questionsFor(person: Person, minute: number, price: number, powe
   return JSON.stringify(parsed)
 }
 
-export function lPath(from: { lat: number; lng: number }, to: { lat: number; lng: number }) {
-  return [
-    { lat: from.lat, lng: from.lng },
-    { lat: from.lat, lng: to.lng },
-    { lat: to.lat, lng: to.lng },
-  ]
+export function wanderPath(from: { lat: number; lng: number }, to: { lat: number; lng: number }, seed: string) {
+  const bends = 2 + Math.floor(hashUnit(seed) * 3)
+  const points = [{ lat: from.lat, lng: from.lng }]
+  for (let step = 1; step <= bends; step += 1) {
+    const along = step / (bends + 1)
+    const side = hashUnit(`${seed}:side:${step}`) - 0.5
+    const reach = 0.0014 + hashUnit(`${seed}:reach:${step}`) * 0.0022
+    points.push({
+      lat: from.lat + (to.lat - from.lat) * along + side * reach,
+      lng: from.lng + (to.lng - from.lng) * along + (0.5 - hashUnit(`${seed}:cross:${step}`)) * reach,
+    })
+  }
+  points.push({ lat: to.lat, lng: to.lng })
+  return points
 }
 
 export function pointOnPath(path: Array<{ lat: number; lng: number }>, t: number) {
-  if (path.length < 2) return path[0] ?? { lat: 0, lng: 0 }
-  const seg = t < 0.5 ? 0 : 1
-  const u = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5
+  if (path.length === 0) return { lat: 0, lng: 0 }
+  if (path.length === 1) return path[0]
+  const clamped = Math.max(0, Math.min(1, t))
+  const spans = path.length - 1
+  const pos = clamped * spans
+  const seg = Math.min(spans - 1, Math.floor(pos))
+  const u = pos - seg
   const a = path[seg]
   const b = path[seg + 1] ?? a
   return { lat: a.lat + (b.lat - a.lat) * u, lng: a.lng + (b.lng - a.lng) * u }

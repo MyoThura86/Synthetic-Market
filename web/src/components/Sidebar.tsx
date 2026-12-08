@@ -1,27 +1,29 @@
 import type { PanelName } from '../state/SimulationContext'
+import { Logo } from './Logo'
 import { useSimulation } from '../state/SimulationContext'
 
 const ITEMS: Array<{ id: PanelName; label: string }> = [
   { id: 'sim', label: 'Dashboard' },
-  { id: 'results', label: 'Results' },
-  { id: 'whatif', label: 'What-if' },
-  { id: 'interview', label: 'Ask someone' },
-  { id: 'evidence', label: 'Evidence' },
+  { id: 'simresults', label: 'Simulation' },
+  { id: 'insights', label: 'Data & insights' },
+  { id: 'advisor', label: 'AI Advisor' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'settings', label: 'Settings' },
 ]
 
 export function Sidebar() {
-  const { panel, setPanel, startDay, togglePlay, playing } = useSimulation()
+  const { panel, setPanel, go, profile } = useSimulation()
+  const initial = profile.name.trim().charAt(0).toUpperCase() || 'K'
 
   return (
     <aside className="sidebar">
-      <div className="logo light">
-        <span className="logo-mark">☕</span>
-        <span>
-          ကူညီ
-          <small>Coffee Shop Simulator</small>
-        </span>
-      </div>
+      <button type="button" className="logo-home" onClick={() => go('landing')}>
+        <Logo light title="Mandalay Coffee" />
+      </button>
       <nav className="side-nav">
+        <button type="button" className="nav-item" onClick={() => go('landing')}>
+          Landing
+        </button>
         {ITEMS.map((item) => (
           <button
             key={item.id}
@@ -32,20 +34,14 @@ export function Sidebar() {
             {item.label}
           </button>
         ))}
-        <button type="button" className="nav-item" onClick={togglePlay}>
-          {playing ? 'Pause the day' : 'Run simulation'}
-        </button>
       </nav>
-      <button type="button" className="btn yellow block" onClick={startDay}>
-        New simulation
-      </button>
-      <div className="side-user">
-        <span className="avatar">D</span>
+      <button type="button" className="side-user" onClick={() => setPanel('profile')}>
+        <span className="avatar">{initial}</span>
         <span>
-          Demo owner
-          <small>not a real account</small>
+          {profile.name}
+          <small>{profile.role}</small>
         </span>
-      </div>
+      </button>
     </aside>
   )
 }

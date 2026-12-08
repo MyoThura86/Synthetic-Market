@@ -2,10 +2,14 @@ import { CHOICE_LABEL } from '../demo/places'
 import type { Power } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
 
-const POWERS: Power[] = ['none', 'generator', 'solar']
+const POWERS: { value: Power; label: string }[] = [
+  { value: 'none', label: 'မရှိ' },
+  { value: 'generator', label: 'မီးစက်' },
+  { value: 'solar', label: 'ဆိုလာ + ဘက်ထရီ' },
+]
 
 export function QuickSim() {
-  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, selectedId, people, selectPerson, setPanel, setFollow, follow, setPlacing, placing, run } = useSimulation()
+  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setFollow, follow, setPlacing, placing, run } = useSimulation()
   const selected = people.find((person) => person.id === selectedId) ?? null
 
   return (
@@ -48,18 +52,31 @@ export function QuickSim() {
         ) : (
           <>
             <label>
-              Main drink price
+              ပင်မသောက် — Latte ဈေး
+              <span className="hint">မန္တလေးမှာ ပုံမှန် ၅,၆၀၀ – ၈,၀၀၀ ကျပ်</span>
               <strong>{price.toLocaleString('en-US')} Ks</strong>
-              <input type="range" min={800} max={4500} step={100} value={price} onChange={(event) => setPrice(Number(event.target.value))} />
+              <input
+                type="number"
+                min={1600}
+                max={9000}
+                step={100}
+                value={price}
+                onChange={(event) => {
+                  const next = Number(event.target.value)
+                  if (Number.isFinite(next)) setPrice(next)
+                }}
+              />
+              <input type="range" min={1600} max={9000} step={100} value={price} onChange={(event) => setPrice(Number(event.target.value))} />
             </label>
-            <p className="field-label">Power</p>
+            <p className="field-label">မီးစက် / ဆိုလာ</p>
             <div className="segment">
               {POWERS.map((option) => (
-                <button key={option} type="button" className={power === option ? 'on' : ''} onClick={() => setPower(option)}>
-                  {option}
+                <button key={option.value} type="button" className={power === option.value ? 'on' : ''} onClick={() => setPower(option.value)}>
+                  {option.label}
                 </button>
               ))}
             </div>
+            <p className="hint">မီးပြတ်ချိန် ဖောက်သည်တွေ လာဖို့ အရေးကြီး</p>
             <p className="hint">
               {run === 'prerun'
                 ? 'Shop A replays a fast-brain day. It is not a saved Qwen run.'
@@ -68,8 +85,16 @@ export function QuickSim() {
             <button type="button" className={`btn block ${placing ? 'yellow' : ''}`} onClick={() => setPlacing(!placing)}>
               {placing ? 'Click the map' : 'Move your shop'}
             </button>
-            <button type="button" className="btn yellow block" onClick={togglePlay}>
-              {playing ? 'Pause the day' : 'Run simulation'}
+            <button
+              type="button"
+              className="btn yellow block"
+              onClick={() => {
+                if (playing) togglePlay()
+                else if (done || feed.length === 0) startDay()
+                else togglePlay()
+              }}
+            >
+              {playing ? 'ရပ်မယ်' : done || feed.length === 0 ? 'စမ်းသပ်မယ်' : 'ဆက်မယ်'}
             </button>
           </>
         )}

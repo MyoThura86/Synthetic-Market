@@ -15,15 +15,16 @@ import {
   SLOTS,
   buildState,
   clockLabel,
-  lPath,
+  hashUnit,
   pointOnPath,
+  wanderPath,
   questionsFor,
   sampleChoice,
   slotTitle,
 } from '../sim/format'
 
-export type ScreenName = 'landing' | 'studio'
-export type PanelName = 'sim' | 'results' | 'whatif' | 'interview' | 'evidence'
+export type ScreenName = 'landing' | 'login' | 'signup' | 'studio'
+export type PanelName = 'sim' | 'results' | 'whatif' | 'interview' | 'evidence' | 'simresults' | 'insights' | 'advisor' | 'projects' | 'settings' | 'profile'
 export type RunKind = 'live' | 'prerun'
 
 interface SimulationContextValue {
@@ -48,7 +49,9 @@ interface SimulationContextValue {
   placing: boolean
   follow: boolean
   highlight: ChoiceKey | null
+  profile: { name: string; role: string }
   go: (screen: ScreenName) => void
+  setProfile: (profile: { name: string; role: string }) => void
   setPanel: (panel: PanelName) => void
   setLang: (lang: 'my' | 'en') => void
   startDay: () => void
@@ -68,9 +71,10 @@ const SimulationContext = createContext<SimulationContextValue | null>(null)
 
 export function SimulationProvider({ children }: { children: ReactNode }) {
   const peopleRef = useRef<Person[]>(createPeople())
-  const priceRef = useRef(3000)
+  const priceRef = useRef(7000)
   const powerRef = useRef<Power>('none')
   const speedRef = useRef<1 | 5 | 20>(1)
+  const playingRef = useRef(false)
   const shopRef = useRef(YOUR_SHOP)
   const runRef = useRef<RunKind>('live')
   const ahead = useRef<Map<string, Promise<Awaited<ReturnType<typeof decide>>>>>(new Map())
@@ -83,7 +87,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const [minute, setMinute] = useState(6 * 60)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeedState] = useState<1 | 5 | 20>(1)
-  const [price, setPriceState] = useState(3000)
+  const [price, setPriceState] = useState(7000)
   const [power, setPowerState] = useState<Power>('none')
   const [status, setStatus] = useState<BrainStatus>({
     mode: 'fast',
@@ -102,6 +106,11 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const [placing, setPlacing] = useState(false)
   const [follow, setFollow] = useState(false)
   const [highlight, setHighlight] = useState<ChoiceKey | null>(null)
+  const [profile, setProfile] = useState({ name: 'Kelvin', role: 'Business Owner' })
+
+  useEffect(() => {
+    playingRef.current = playing
+  }, [playing])
 
   useEffect(() => {
     let alive = true
@@ -127,10 +136,15 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       last = now
       let walking = false
       let arrived = false
+      if (!playingRef.current) {
+        raf = requestAnimationFrame(loop)
+        return
+      }
       for (const person of peopleRef.current) {
         if (person.state !== 'walking') continue
         walking = true
-        person.pathT = Math.min(1, person.pathT + dt * 0.55)
+        const pace = (0.22 + hashUnit(`${person.id}:pace`) * 0.72) * (0.85 + speedRef.current * 0.18)
+        person.pathT = Math.min(1, person.pathT + dt * pace)
         const pos = pointOnPath(person.path, person.pathT)
         person.lat = pos.lat
         person.lng = pos.lng
@@ -234,7 +248,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         person.pathT = 1
       } else {
         person.state = 'walking'
-        person.path = lPath(person, place)
+        person.path = wanderPath(person, place, `${person.id}-${slot}`)
         person.pathT = 0
       }
       lines.push({
@@ -291,7 +305,9 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       placing,
       follow,
       highlight,
+      profile,
       go: setScreen,
+      setProfile,
       setPanel,
       setLang,
       startDay: () => reset(runRef.current),
@@ -323,7 +339,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         if (!id) setFollow(false)
       },
     }),
-    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, screen, panel, lang, run, shop, placing, follow, highlight, motion],
+    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, screen, panel, lang, run, shop, placing, follow, highlight, motion, profile],
   )
 
   function reset(kind: RunKind) {

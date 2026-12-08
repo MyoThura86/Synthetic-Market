@@ -53,7 +53,7 @@ export function MapStage() {
     })
     mapRef.current = map
     L.control.zoom({ position: 'topright' }).addTo(map)
-    map.fitBounds(STUDY_BOUNDS, { padding: [18, 18] })
+    map.fitBounds(STUDY_BOUNDS, { padding: [4, 4] })
     map.on('click', (event) => {
       if (!placingRef.current) return
       setShopRef.current(event.latlng.lat, event.latlng.lng)
