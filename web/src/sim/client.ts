@@ -64,8 +64,10 @@ function scoreState(state: string, questions: string): Partial<Record<ChoiceKey,
       if (cut) score -= 0.2
     } else {
       const price = Number(desc.match(/(\d+) Ks/)?.[1] ?? 0)
+      const metersAway = Number(desc.match(/(\d+) m away/)?.[1] ?? 400)
       if (price > wallet) score -= 2.4
       score -= price / 5000
+      score -= metersAway / 2500
       const powered = desc.includes('generator')
       if (cut && powered) score += 1.7
       if (cut && desc.includes('no special features')) score -= 1.3
@@ -100,5 +102,11 @@ export function reasonFor(person: Person, choice: ChoiceKey, minute: number, you
   if (cut && yourPower === 'none') return 'မီးလင်းဖို့ လိုတယ်။ သင့်ဆိုင်မှာ မီးအရန် မရှိဘူး။'
   if (choice === 'premium_cafe') return 'မီးနဲ့ wifi ရှိတဲ့ ကော်ဖီဆိုင်ကို ရွေးတယ်။'
   if (choice === 'bubble_tea') return 'အေးတဲ့သောက်စရာ လိုချင်တယ်။'
+  if (choice === 'unique_tea') return 'ယူနိခ်လက်ဖက်ရည်ဆိုင်ကို သွားတယ်။'
+  if (choice === 'min_thiha') return 'မင်းသီဟကဖေးကို သွားတယ်။'
+  if (choice === 'mingalabar') return 'မင်္ဂလာဘာကို သွားတယ်။'
+  if (choice === 'moe_wai') return 'မိုးဝေကျော်ကဖေးကို သွားတယ်။'
+  if (choice === 'lotteria') return 'လော့တေးရီးယားကို သွားတယ်။'
+  if (choice === 'sp_bakery') return 'အက်စ်ပီမုန့်ဆိုင်ကို သွားတယ်။'
   return 'ဒီရွေးချယ်မှုက အမှတ်အများဆုံး။'
 }

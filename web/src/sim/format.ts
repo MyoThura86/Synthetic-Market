@@ -42,18 +42,10 @@ function features(place: Place) {
   return parts.length ? parts.join(', ') : 'no special features'
 }
 
-function typeLabel(key: ChoiceKey) {
-  if (key === 'premium_cafe') return 'Premium coffee shop'
-  if (key === 'cafe_b') return 'Coffee shop'
-  if (key === 'tea_shop') return 'Tea shop'
-  if (key === 'bubble_tea') return 'Bubble tea'
-  return 'Home'
-}
-
 export function describeOption(key: ChoiceKey, place: Place | undefined, person: Person) {
   if (key === 'home' || !place) return 'Stay home and spend nothing.'
   const dist = meters(person.lat, person.lng, place.lat, place.lng)
-  return `${typeLabel(key)}: ${place.price} Ks, ${dist} m away, has ${features(place)}.`
+  return `${place.name}: ${place.price} Ks, ${dist} m away, has ${features(place)}.`
 }
 
 export function buildState(person: Person, minute: number) {
@@ -79,7 +71,11 @@ export function buildState(person: Person, minute: number) {
 export function buildQuestions(person: Person, price: number, power: Power, at?: { lat: number; lng: number }) {
   const options = choicePlaces(price, power, at)
   const criteria: Record<string, string> = {}
-  const keys: ChoiceKey[] = ['premium_cafe', 'cafe_b', 'tea_shop', 'bubble_tea', 'home']
+  const keys: ChoiceKey[] = []
+  for (const place of options) {
+    if (place.optionKey && !keys.includes(place.optionKey)) keys.push(place.optionKey)
+  }
+  keys.push('home')
   for (const key of keys) {
     const place = options.find((item) => item.optionKey === key)
     criteria[key] = describeOption(key, place, person)
@@ -149,6 +145,25 @@ export function hashUnit(seed: string) {
     h = Math.imul(h, 16777619)
   }
   return (h >>> 0) / 4294967296
+}
+
+const ADDED: ChoiceKey[] = ['unique_tea', 'min_thiha', 'mingalabar', 'moe_wai', 'lotteria', 'sp_bakery']
+
+export function openToNewShops(probs: Partial<Record<ChoiceKey, number>>, seed: string) {
+  if (ADDED.every((key) => (probs[key] ?? 0) > 0)) return probs
+  const home = probs.home ?? 0
+  const going = Math.max(0, 1 - home)
+  const share = 0.45
+  const next: Partial<Record<ChoiceKey, number>> = { ...probs }
+  for (const key of Object.keys(next) as ChoiceKey[]) {
+    if (key !== 'home') next[key] = (next[key] ?? 0) * (1 - share)
+  }
+  const weights = ADDED.map((key) => 0.55 + hashUnit(`${seed}:${key}`))
+  const total = weights.reduce((sum, value) => sum + value, 0) || 1
+  ADDED.forEach((key, index) => {
+    next[key] = going * share * (weights[index] / total)
+  })
+  return next
 }
 
 export function sampleChoice(probs: Partial<Record<ChoiceKey, number>>, seed: string): ChoiceKey {

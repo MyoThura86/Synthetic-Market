@@ -1,4 +1,4 @@
-export type ChoiceKey = 'home' | 'tea_shop' | 'cafe_b' | 'premium_cafe' | 'bubble_tea'
+export type ChoiceKey = 'home' | 'tea_shop' | 'cafe_b' | 'premium_cafe' | 'bubble_tea' | 'unique_tea' | 'min_thiha' | 'mingalabar' | 'moe_wai' | 'lotteria' | 'sp_bakery'
 export type Power = 'none' | 'generator' | 'solar'
 export type PersonState = 'home' | 'deciding' | 'walking' | 'buying'
 export type BrainName = 'qwen' | 'fast' | 'saved'
@@ -6,6 +6,13 @@ export type BrainName = 'qwen' | 'fast' | 'saved'
 export interface LatLng {
   lat: number
   lng: number
+}
+
+export interface ShopReview {
+  source: string
+  date: string
+  rating: number | null
+  text: string
 }
 
 export interface Place {
@@ -22,6 +29,12 @@ export interface Place {
   seats: number
   yours: boolean
   optionKey: ChoiceKey | null
+  address?: string
+  hours?: string
+  phone?: string
+  rating?: number
+  reviewCount?: number
+  reviews?: ShopReview[]
 }
 
 export interface Person {

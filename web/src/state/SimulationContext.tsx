@@ -19,6 +19,7 @@ import {
   pointOnPath,
   wanderPath,
   questionsFor,
+  openToNewShops,
   sampleChoice,
   slotTitle,
 } from '../sim/format'
@@ -235,9 +236,10 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     for (const answer of result.answers) {
       const person = peopleRef.current.find((item) => item.id === answer.id)
       if (!person) continue
-      const choice = sampleChoice(answer.probabilities, `${person.id}-${slot}`)
+      const probabilities = openToNewShops(answer.probabilities, `${person.id}-${slot}`)
+      const choice = sampleChoice(probabilities, `${person.id}-${slot}`)
       person.choice = choice
-      person.probs = answer.probabilities
+      person.probs = probabilities
       person.brain = result.brain
       person.elapsedMs = answer.elapsed_ms
       person.reason = reasonFor(person, choice, slot, powerRef.current)

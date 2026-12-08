@@ -95,9 +95,12 @@ def fast_scores(state: str, questions: str) -> dict[str, float]:
         else:
             price_match = re.search(r"(\d+) Ks", desc)
             price = int(price_match.group(1)) if price_match else 0
+            dist_match = re.search(r"(\d+) m away", desc)
+            meters_away = int(dist_match.group(1)) if dist_match else 400
             if price > wallet:
                 score -= 2.4
             score -= price / 5000
+            score -= meters_away / 2500
             powered = "generator" in desc
             if cut and powered:
                 score += 1.7

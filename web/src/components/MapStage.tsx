@@ -149,7 +149,9 @@ export function MapStage() {
     markers.current.forEach((marker) => marker.remove())
     markers.current = places(price, power, shop).map((place) => {
       const marker = L.marker([place.lat, place.lng], { icon: shopIcon(place, night), title: place.name })
-      marker.bindTooltip(`${place.nameMy} · ${place.name}`, { direction: 'top', offset: [0, -18] })
+      const score = place.rating ? ` · ${place.rating}` : ''
+      marker.bindTooltip(`${place.nameMy} · ${place.name}${score}`, { direction: 'top', offset: [0, -18] })
+      marker.bindPopup(shopPopup(place), { className: 'shop-popup', maxWidth: 280 })
       marker.addTo(map)
       return marker
     })
@@ -228,6 +230,27 @@ function roadStyle(highway?: string) {
     return { color: '#efe6d4', weight: 1.4, dash: '2 6' }
   }
   return { color: '#fffdf8', weight: 2.4, dash: undefined }
+}
+
+function esc(value: string) {
+  return value.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch)
+}
+
+function shopPopup(place: Place) {
+  const facts = [
+    place.rating ? `<p><b>${place.rating}</b> · ${place.reviewCount ?? 0} reviews</p>` : '',
+    place.address ? `<p>${esc(place.address)}</p>` : '',
+    place.hours ? `<p>${esc(place.hours)}</p>` : '',
+    place.phone ? `<p>${esc(place.phone)}</p>` : '',
+    `<p>${place.price.toLocaleString('en-US')} Ks</p>`,
+  ].join('')
+  const quotes = (place.reviews ?? []).map((review) => (
+    `<blockquote><small>${esc(review.source)} · ${esc(review.date)}${review.rating ? ` · ${review.rating}` : ''}</small>${esc(review.text)}</blockquote>`
+  )).join('')
+  const empty = place.reviews && place.reviews.length === 0
+    ? '<p>No review text on the public pages we have.</p>'
+    : ''
+  return `<div class="shop-pop"><h3>${esc(place.nameMy)}</h3><p>${esc(place.name)}</p>${facts}${quotes}${empty}</div>`
 }
 
 function shopIcon(place: Place, night: boolean) {
@@ -445,5 +468,11 @@ function personColor(person: Person) {
   if (person.choice === 'tea_shop') return '#8a5a32'
   if (person.choice === 'bubble_tea') return '#b43d6d'
   if (person.choice === 'premium_cafe') return '#2d6a9f'
+  if (person.choice === 'unique_tea') return '#6b4a2a'
+  if (person.choice === 'min_thiha') return '#3d6b4f'
+  if (person.choice === 'mingalabar') return '#8a3d2a'
+  if (person.choice === 'moe_wai') return '#3d4a8a'
+  if (person.choice === 'lotteria') return '#a33b3b'
+  if (person.choice === 'sp_bakery') return '#8a6a2a'
   return 'rgba(140,125,105,0.85)'
 }
