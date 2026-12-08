@@ -90,13 +90,13 @@ export function QuickSim() {
         ) : (
           <>
             <label>
-              အဓိကသောက်စရာ — Latte ဈေး
-              <span className="hint">မန္တလေးမှာ ပုံမှန် ၅,၆၀၀ – ၈,၀၀၀ ကျပ်</span>
+              ပင်တိုင်သောက်စရာ — Signature drink
+              <span className="hint">၅,၀၀၀ – ၁၀,၀၀၀ ကျပ် · 5,000–10,000 Ks</span>
               <strong>{price.toLocaleString('en-US')} Ks</strong>
               <input
                 type="number"
-                min={1600}
-                max={9000}
+                min={5000}
+                max={10000}
                 step={100}
                 value={price}
                 onChange={(event) => {
@@ -104,7 +104,7 @@ export function QuickSim() {
                   if (Number.isFinite(next)) setPrice(next)
                 }}
               />
-              <input type="range" min={1600} max={9000} step={100} value={price} onChange={(event) => setPrice(Number(event.target.value))} />
+              <input type="range" min={5000} max={10000} step={100} value={price} onChange={(event) => setPrice(Number(event.target.value))} />
             </label>
             <p className="field-label">မီးစက် / ဆိုလာ</p>
             <div className="segment">

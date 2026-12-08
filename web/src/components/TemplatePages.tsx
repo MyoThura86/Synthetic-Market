@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { AGENT_COUNT } from '../demo/people'
-import { places } from '../demo/places'
-import type { Power } from '../demo/types'
+import { CHOICE_LABEL, places } from '../demo/places'
+import type { ChoiceKey, Power } from '../demo/types'
+import { weekPlan } from '../sim/report'
 import { useSimulation } from '../state/SimulationContext'
 
 const POWER_LABEL: Record<Power, string> = {
@@ -129,24 +130,92 @@ export function ResultsPage() {
   )
 }
 
+function Bars({ rows }: { rows: Array<{ label: string; value: number; text?: string; down?: boolean }> }) {
+  const max = Math.max(1, ...rows.map((row) => Math.abs(row.value)))
+  if (rows.length === 0 || rows.every((row) => row.value === 0)) {
+    return <p className="muted">ဆုံးဖြတ်ချက် မရှိသေးဘူး။ အပတ်ကို အရင်ပြေးပါ။ · No decisions yet. Run the week first.</p>
+  }
+  return (
+    <div className="bars-chart">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <div className="bars-chart-label">
+            <span>{row.label}</span>
+            <b>{row.text ?? row.value.toLocaleString('en-US')}</b>
+          </div>
+          <div className="bar-track">
+            <i className={row.down ? 'down' : ''} style={{ width: `${Math.max(4, Math.round((Math.abs(row.value) / max) * 100))}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function InsightsPage() {
   const { price, power, cups, revenue, people } = useSimulation()
-  const decided = people.filter((person) => person.probs).length
+  const plan = weekPlan(people, price, power, cups)
+  const decided = people.filter((person) => person.choice).length
+  const yours = people.reduce((sum, person) => sum + (person.picks?.cafe_b ?? 0), 0)
+  const tally = new Map<ChoiceKey, number>()
+  for (const person of people) {
+    for (const [key, count] of Object.entries(person.picks ?? {})) {
+      if (!count) continue
+      const choice = key as ChoiceKey
+      tally.set(choice, (tally.get(choice) ?? 0) + count)
+    }
+  }
+  const went = [...tally.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([key, value]) => ({ label: CHOICE_LABEL[key], value }))
   const shops = places(price, power).length - 1
 
   return (
     <section className="template-page">
       <h2>Data & insights</h2>
-      <p className="lede">What this study actually contains, plus whatever this day has counted so far.</p>
+      <p className="lede">Simulation results from this run. Figures stay at zero until people decide. · ဒီပြေးမှုရဲ့ ရလဒ်။ ဆုံးဖြတ်ချက်မရှိရင် သုည။</p>
+      <article className="insight-block card">
+        <h3>ဘယ်ကို သွားလဲ · Where they went</h3>
+        <Bars rows={went} />
+      </article>
+      <article className="insight-block card">
+        <h3>ဝယ်လိုအား · Demand</h3>
+        <Bars rows={[
+          { label: 'ဆုံးဖြတ်ချက် · Decisions', value: decided },
+          { label: 'ခွက် · Cups', value: cups },
+          { label: 'သင့်ဆိုင် · Visits to your shop', value: yours },
+        ]} />
+      </article>
+      <article className="insight-block card">
+        <h3>ဝင်ငွေ · Revenue</h3>
+        <Bars rows={[
+          { label: 'ဝင်ငွေ · Revenue', value: revenue, text: `${revenue.toLocaleString('en-US')} Ks` },
+          { label: 'ပင်တိုင်သောက်စရာ · Signature drink', value: price, text: `${price.toLocaleString('en-US')} Ks` },
+          { label: 'အကြံပြုဈေး · Suggested price', value: plan.priceNext, text: `${plan.priceNext.toLocaleString('en-US')} Ks` },
+        ]} />
+      </article>
+      <article className="insight-block card">
+        <h3>ကုန်ကျစရိတ် · Cost</h3>
+        <Bars rows={plan.costs.map((item) => ({ label: `${item.my} · ${item.en}`, value: item.value, text: `${item.value.toLocaleString('en-US')} Ks` }))} />
+      </article>
+      <article className="insight-block card">
+        <h3>အမြတ် · Profit</h3>
+        <Bars rows={[{
+          label: 'တစ်လ ခန့်မှန်းအမြတ် · Estimated month',
+          value: plan.profit,
+          text: `${plan.profit.toLocaleString('en-US')} Ks`,
+          down: plan.profit < 0,
+        }]} />
+      </article>
+      <article className="insight-block card">
+        <h3>တိုင်ကြားချက် · Complaints</h3>
+        <Bars rows={plan.complaints.map((item) => ({ label: item.my, value: item.n, text: String(item.n) }))} />
+      </article>
       <dl className="profile-list">
         <div><dt>People</dt><dd>{AGENT_COUNT} demo profiles around the University of Medicine</dd></div>
         <div><dt>Shops</dt><dd>{shops} field shops, plus yours</dd></div>
-        <div><dt>Latte</dt><dd>{price.toLocaleString('en-US')} Ks</dd></div>
         <div><dt>Power</dt><dd>{POWER_LABEL[power]}</dd></div>
         <div><dt>Scenario</dt><dd>Seven days, 21–27. Weather, the evening cut, and who has exams change by day. No accuracy figure.</dd></div>
-        <div><dt>Decisions</dt><dd>{decided}</dd></div>
-        <div><dt>Cups</dt><dd>{cups}</dd></div>
-        <div><dt>Revenue</dt><dd>{revenue.toLocaleString('en-US')} Ks</dd></div>
       </dl>
     </section>
   )

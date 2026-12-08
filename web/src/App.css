@@ -71,9 +71,9 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .trust-strip { display: grid; gap: 2px; margin-top: 10px; font-size: 14px; }
 .hero-art {
-  width: 100%; max-height: calc(100vh - 128px); height: auto;
-  justify-self: end; align-self: start; position: sticky; top: 8px;
-  object-fit: contain; object-position: right top;
+  width: min(100%, 560px); height: auto; max-height: min(70vh, 640px);
+  justify-self: center; align-self: center;
+  object-fit: contain; object-position: center;
 }
 .info-band { padding: 8px 48px 36px; }
 .info-band h2 { margin: 0 0 12px; font-size: 28px; }
@@ -123,6 +123,12 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
 .or-line::before, .or-line::after { content: ""; height: 2px; background: var(--ink); }
 .template-wrap { overflow: auto; padding: 28px 32px 40px; background: var(--paper); }
 .template-page h2 { margin: 0 0 16px; font-size: 40px; }
+.insight-block { margin: 18px 0; }
+.insight-block h3 { margin: 0 0 8px; font-size: 18px; }
+.bars-chart { display: grid; gap: 8px; }
+.bars-chart-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.bars-chart-label span { min-width: 0; overflow-wrap: anywhere; }
+.bars-chart-label b { flex: 0 0 auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .profile-head, .setting-tabs, .result-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .profile-head { justify-content: space-between; }
 .kicker { margin: 0; color: var(--muted); font-weight: 700; }
@@ -383,6 +389,7 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
 .bar-label { display: flex; justify-content: space-between; font-size: 13px; }
 .bar-track { height: 8px; background: #e7dfd0; border-radius: 99px; overflow: hidden; border: 1px solid var(--ink); }
 .bar-track i { display: block; height: 100%; background: var(--saffron); }
+.bar-track i.down { background: var(--clay); }
 .scenario { padding: 12px; }
 .scenario.active { background: #fff4c2; }
 .slider-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
@@ -402,6 +409,10 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
 .quick-questions { display: flex; flex-wrap: wrap; gap: 6px; }
 .chat { margin-top: 10px; display: grid; gap: 6px; }
 .chat-bubble { max-width: 92%; padding: 8px 10px; border-radius: 12px; margin: 0; border: 2px solid var(--ink); }
+.bi { display: grid; gap: 1px; margin: 8px 0; }
+.bi span:last-child { color: var(--muted); font-size: 13px; }
+.decor-row { display: grid; gap: 2px; padding: 6px 0; border-top: 1px solid #e7dfd0; }
+.decor-row.pick { background: #fff4c2; border-radius: 8px; padding: 6px 8px; }
 .chat-bubble.user { margin-left: auto; background: var(--yellow); }
 .chat-bubble.bot { background: var(--cream); }
 .source-tag { font-size: 12px; }
@@ -451,7 +462,14 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   .sidebar .logo-mark { width: 40px; height: 40px; }
   .hero, .auth, .info-grid { grid-template-columns: 1fr; }
   .hero { padding: 12px 16px 0; min-height: 0; align-items: center; }
-  .hero-art { height: auto; max-height: 42vh; }
+  .hero-art { width: min(100%, 100%); max-height: 360px; }
+  .template-wrap { padding: 16px 14px 28px; max-width: 100%; }
+  .template-page, .insight-block, .card { min-width: 0; max-width: 100%; }
+  .insight-block h3 { overflow-wrap: anywhere; }
+  .template-page h2 { font-size: 28px; }
+  .profile-list div, .setting-list div { grid-template-columns: 1fr; gap: 4px; }
+  .setting-tabs { width: 100%; }
+  .setting-tabs button { flex: 1 1 auto; }
   .hero-copy { padding-bottom: 12px; max-width: none; }
   .hero h1 { font-size: 32px; }
   .landing-nav { flex-wrap: wrap; padding: 12px 16px; gap: 10px; }

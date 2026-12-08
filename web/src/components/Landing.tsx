@@ -14,7 +14,7 @@ export function Landing() {
   return (
     <div className="landing">
       <header className="landing-nav">
-        <Logo title="Mandalay Coffee Shop Simulator" />
+        <Logo title="ကူညီ simulator" />
         <nav className="landing-links">
           <a href="#features">Features</a>
           <a href="#how">How it works</a>
@@ -41,12 +41,12 @@ export function Landing() {
             }}
           >
             <label>
-              အဓိကသောက်စရာ — Latte ဈေး
-              <span className="hint">မန္တလေးမှာ ပုံမှန် ၅,၆၀၀ – ၈,၀၀၀ ကျပ်</span>
+              ပင်တိုင်သောက်စရာ — Signature drink
+              <span className="hint">၅,၀၀၀ – ၁၀,၀၀၀ ကျပ် · 5,000–10,000 Ks</span>
               <input
                 type="number"
-                min={1600}
-                max={9000}
+                min={5000}
+                max={10000}
                 step={100}
                 value={price}
                 onChange={(event) => {
@@ -84,7 +84,7 @@ export function Landing() {
             <span>ရောင်းအားကို ဒီနေ့စမ်းသပ်မှုကနေပဲ ရေတွက်တယ်</span>
           </div>
         </div>
-        <img className="hero-art" src="/hero-coffee.png?v=3" alt="A coffee shop with outdoor seats" />
+        <img className="hero-art" src="/hero-coffee.png" alt="Coffee shop with a sun, awning, and outdoor seats" />
       </main>
       <section id="features" className="info-band">
         <h2>Features</h2>

@@ -326,6 +326,28 @@ const FIELD: Place[] = [
   },
 ]
 
+export const SHOP_DECOR: Record<string, { my: string; en: string; tier: 'plain' | 'cafe' | 'bright' }> = {
+  yours: { my: 'ကရင်မ်နံရံ၊ ရိုးရိုးခုံ', en: 'Cream walls and plain chairs', tier: 'plain' },
+  gate: { my: 'အဝါရောင်ခုံ၊ ဂိတ်ဘေးမီး', en: 'Yellow booths and a gate lamp', tier: 'cafe' },
+  tea74: { my: 'နိမ့်တဲ့သစ်သားစားပွဲ၊ ရှေ့ဖွင့်', en: 'Low wooden tables, open front', tier: 'plain' },
+  ward: { my: 'နုရောင်နံရံ၊ ပုလဲပန်းချီ', en: 'Pastel wall and a pearl mural', tier: 'bright' },
+  oven: { my: 'အုတ်မီးဖိုနံရံ၊ နွေးတဲ့မီးလုံး', en: 'Brick oven wall, warm bulbs', tier: 'cafe' },
+  'hostel-tea': { my: 'ပလပ်စတစ်ခုံ၊ ခရားစင်', en: 'Plastic stools and a kettle shelf', tier: 'plain' },
+  whitecoat: { my: 'အဖြူကြွေပြား၊ သန့်တဲ့ကောင်တာ', en: 'White tile and a clean counter', tier: 'cafe' },
+  pearls: { my: 'နီယွန်ဆိုင်း၊ မှောင်တဲ့ခုံ', en: 'Neon sign and dark booths', tier: 'bright' },
+  anatomy: { my: 'အပင်နံရံ၊ စာကျက်မီး', en: 'Plant wall and study lamps', tier: 'cafe' },
+  'unique-tea': { my: 'သစ်သားပြတင်း၊ လက်ဖက်ရည်စင်', en: 'Wood window and a tea shelf', tier: 'plain' },
+  'min-thiha': { my: 'ကော်ဖီအိတ်နံရံ၊ ဝါးခုံ', en: 'Coffee-sack wall and bamboo stools', tier: 'cafe' },
+  mingalabar: { my: 'ပန်းအိုး၊ ဖွင့်ထားတဲ့မီးဖိုချောင်', en: 'Flower pots and an open kitchen', tier: 'cafe' },
+  'moe-wai-kyaw': { my: 'မှောင်သစ်သား၊ ကြေးမီးအိမ်', en: 'Dark wood and brass lamps', tier: 'bright' },
+  'lotteria-30': { my: 'အနီဆိုင်း၊ ပလပ်စတစ်ခုံတန်း', en: 'Red sign and a row of plastic seats', tier: 'bright' },
+  'sp-bakery': { my: 'မုန့်ဖိုပြကွက်၊ ဖန်ကောင်တာ', en: 'Bakery display and a glass counter', tier: 'cafe' },
+}
+
+export function shopDecor(id: string) {
+  return SHOP_DECOR[id] ?? SHOP_DECOR.yours
+}
+
 export const YOUR_SHOP = { lat: 21.9739, lng: 96.0946 }
 
 export function yourShop(price: number, power: Power, at: { lat: number; lng: number } = YOUR_SHOP): Place {

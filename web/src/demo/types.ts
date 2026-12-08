@@ -71,6 +71,8 @@ export interface Person {
   pendingCups: number
   pendingSpend: number
   bookedDay: number
+  /** Choices made across the week, including home. */
+  picks: Partial<Record<ChoiceKey, number>>
   mood: string
   state: PersonState
   choice: ChoiceKey | null

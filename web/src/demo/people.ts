@@ -154,6 +154,7 @@ export function createPeople(count = AGENT_COUNT): Person[] {
       pendingCups: 0,
       pendingSpend: 0,
       bookedDay: 0,
+      picks: {},
       mood: group === 'student' ? 'tired' : 'ok',
       state: 'home',
       choice: null,

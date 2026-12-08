@@ -274,6 +274,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       const probabilities = openToNewShops(answer.probabilities, `${person.id}-d${dayNum}-${slot}`)
       const choice = sampleChoice(probabilities, `${person.id}-d${dayNum}-${slot}`)
       person.choice = choice
+      person.picks = { ...person.picks, [choice]: (person.picks?.[choice] ?? 0) + 1 }
       person.probs = probabilities
       person.brain = result.brain
       person.elapsedMs = answer.elapsed_ms
@@ -383,8 +384,9 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         setSpeedState(next)
       },
       setPrice: (next) => {
-        priceRef.current = next
-        setPriceState(next)
+        const clamped = Math.min(10000, Math.max(5000, Math.round(next / 100) * 100))
+        priceRef.current = clamped
+        setPriceState(clamped)
       },
       setPower: (next) => {
         powerRef.current = next

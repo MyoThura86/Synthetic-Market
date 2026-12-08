@@ -51,7 +51,7 @@ function Shell() {
               {panel === 'sim' ? <QuickSim /> : (
                 <aside className="quick feature">
                   <header>
-                    {panel === 'results' && 'Day report'}
+                    {panel === 'results' && 'အပတ်စဉ်အစီရင်ခံစာ · Weekly report'}
                     {panel === 'whatif' && 'What-if'}
                     {panel === 'interview' && 'Ask someone'}
                     {panel === 'evidence' && 'Evidence'}

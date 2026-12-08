@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { CAMPUS, STUDY_BOUNDS, places } from '../demo/places'
+import { CAMPUS, STUDY_BOUNDS, places, shopDecor } from '../demo/places'
 import { sceneFor } from '../sim/format'
 import type { ChoiceKey, Person, Place } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
@@ -236,6 +236,7 @@ function shopPopup(place: Place) {
     place.hours ? `<p>${esc(place.hours)}</p>` : '',
     place.phone ? `<p>${esc(place.phone)}</p>` : '',
     `<p>${place.price.toLocaleString('en-US')} Ks</p>`,
+    `<p>${esc(shopDecor(place.id).my)} · ${esc(shopDecor(place.id).en)}</p>`,
   ].join('')
   const quotes = (place.reviews ?? []).map((review) => (
     `<blockquote><small>${esc(review.source)} · ${esc(review.date)}${review.rating ? ` · ${review.rating}` : ''}</small>${esc(review.text)}</blockquote>`
