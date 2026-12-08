@@ -118,6 +118,34 @@ def fast_scores(state: str, questions: str) -> dict[str, float]:
     return softmax(scores)
 
 
+def _num(pattern: str, text: str, default: float) -> float:
+    match = re.search(pattern, text)
+    return float(match.group(1)) if match else default
+
+
+def fast_friends(state: str) -> float:
+    """Fast-brain guess for "with_friends" (same rule as web/src/sim/client.ts)."""
+    social = _num(r"social (\d)/5", state, 3)
+    invite = 0.2 if "Social event: friend_invite" in state else 0.0
+    return round(min(0.9, max(0.05, 0.12 + 0.13 * (social - 1) + invite)), 3)
+
+
+def fast_spend(state: str) -> dict[str, float]:
+    """Fast-brain guess for "spend" levels 0-3 (same rule as web/src/sim/client.ts)."""
+    wallet = _num(r"Wallet: (\d+)", state, 10000)
+    weekly = _num(r"Spends about (\d+) Ks a week", state, 20000)
+    visits = _num(r"visits cafés (\d+) times", state, 2) + _num(r"tea shops (\d+) times", state, 2)
+    per_outing = weekly / max(1.0, visits)
+    center = 1 if per_outing < 5000 else 2 if per_outing <= 10000 else 3
+    if wallet < 5000:
+        center = 1
+    raw = {"0": 0.1}
+    for level in (1, 2, 3):
+        raw[str(level)] = 0.6 if level == center else 0.15 if abs(level - center) == 1 else 0.03
+    total = sum(raw.values())
+    return {key: round(value / total, 3) for key, value in raw.items()}
+
+
 def save_run(payload: dict) -> None:
     path = DATA / "today.jsonl"
     with path.open("a", encoding="utf-8") as handle:
@@ -186,6 +214,8 @@ def decide(body: DecideIn) -> dict:
             {
                 "id": item.id,
                 "probabilities": fast_scores(item.state, item.questions),
+                "with_friends": fast_friends(item.state),
+                "spend": fast_spend(item.state),
                 "elapsed_ms": 4,
             }
             for item in body.items

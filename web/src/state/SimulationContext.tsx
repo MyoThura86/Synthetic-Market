@@ -280,7 +280,12 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       person.reason = reasonFor(person, choice, slot, powerRef.current)
       const place = places.find((item) => item.optionKey === choice)
       const shopPrice = choice === 'cafe_b' ? priceRef.current : place?.price ?? 0
-      const outing = outingFor(person.sentState, choice, shopPrice)
+      // with_friends + spend come from the same model answer as "where".
+      const outing = outingFor(person.sentState, choice, shopPrice, answer)
+      person.friendsChance = outing.friendsChance
+      person.spendChances = outing.spendChances
+      person.withFriends = outing.withFriends
+      person.spendLevel = outing.spendLevel
       person.wallet = Math.max(0, person.wallet - outing.spent)
       if (choice !== 'home') {
         person.outings += 1

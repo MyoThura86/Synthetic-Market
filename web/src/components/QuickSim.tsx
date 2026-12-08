@@ -1,5 +1,5 @@
 import { CHOICE_LABEL } from '../demo/places'
-import type { Power } from '../demo/types'
+import type { Power, SpendKey } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
 
 const POWERS: { value: Power; label: string }[] = [
@@ -7,6 +7,21 @@ const POWERS: { value: Power; label: string }[] = [
   { value: 'generator', label: 'မီးစက်' },
   { value: 'solar', label: 'ဆိုလာ + ဘက်ထရီ' },
 ]
+
+const SPEND_LABELS: Array<[SpendKey, string, string]> = [
+  ['0', 'မသုံး', 'Spend nothing'],
+  ['1', '၅,၀၀၀ အောက်', 'Under 5,000 Ks'],
+  ['2', '၅,၀၀၀ – ၁၀,၀၀၀', '5,000–10,000 Ks'],
+  ['3', '၁၀,၀၀၀ အထက်', 'Over 10,000 Ks'],
+]
+
+function prettyQuestions(raw: string) {
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 1)
+  } catch {
+    return raw
+  }
+}
 
 export function QuickSim() {
   const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setAskReturn, setFollow, follow, setPlacing, placing, lang } = useSimulation()
@@ -43,11 +58,32 @@ export function QuickSim() {
                   </li>
                 ))}
             </ul>
+            {selected.friendsChance !== null && (
+              <p className="muted">
+                {lang === 'my' ? 'သူငယ်ချင်းနဲ့ အတူ' : 'With friends'}: <b>{Math.round(selected.friendsChance * 100)}%</b>
+                {selected.choice && selected.choice !== 'home' && ` → ${selected.withFriends ? (lang === 'my' ? 'အတူသွား' : 'went with friends') : (lang === 'my' ? 'တစ်ယောက်တည်း' : 'went alone')}`}
+              </p>
+            )}
+            {selected.spendChances && (
+              <ul className="bars">
+                {SPEND_LABELS.map(([key, my, en]) => {
+                  const value = selected.spendChances?.[key] ?? 0
+                  return (
+                    <li key={key}>
+                      <span>{lang === 'my' ? my : en}{selected.choice !== 'home' && selected.spendLevel === Number(key) ? ' ←' : ''}</span>
+                      <b>{Math.round(value * 100)}%</b>
+                      <i style={{ width: `${Math.round(value * 100)}%` }} />
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
             {selected.reason && <p className="why">{selected.reason}</p>}
             {selected.sentState && (
               <details>
                 <summary>Brain trace</summary>
                 <pre>{selected.sentState}</pre>
+                {selected.sentQuestions && <pre>{prettyQuestions(selected.sentQuestions)}</pre>}
               </details>
             )}
           </article>
