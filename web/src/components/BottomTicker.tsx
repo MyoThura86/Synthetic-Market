@@ -9,7 +9,7 @@ const SPEEDS = [
 ]
 
 export function BottomTicker() {
-  const { minute, playing, speed, togglePlay, setSpeed, lang } = useSimulation()
+  const { minute, playing, speed, togglePlay, setSpeed, lang, day, done, setPanel } = useSimulation()
   const t = (my: string, en: string) => (lang === 'my' ? my : en)
   const span = 16 * 60
   const progress = Math.min(100, ((minute - 6 * 60) / span) * 100)
@@ -42,7 +42,12 @@ export function BottomTicker() {
           ))}
         </div>
       </div>
-      <strong className="clock">{clockLabel(minute)}</strong>
+      <strong className="clock">D{day} {clockLabel(minute)}</strong>
+      {done && (
+        <button type="button" className="btn yellow ticker-play" onClick={() => setPanel('results')}>
+          {t('အစီရင်ခံစာ', 'Generate report')}
+        </button>
+      )}
     </footer>
   )
 }

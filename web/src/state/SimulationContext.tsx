@@ -25,7 +25,7 @@ import {
 } from '../sim/format'
 
 export type ScreenName = 'landing' | 'login' | 'signup' | 'studio'
-export type PanelName = 'sim' | 'results' | 'whatif' | 'interview' | 'evidence' | 'simresults' | 'insights' | 'advisor' | 'projects' | 'settings' | 'profile'
+export type PanelName = 'sim' | 'results' | 'whatif' | 'interview' | 'evidence' | 'simresults' | 'insights' | 'advisor' | 'projects' | 'settings'
 export type RunKind = 'live' | 'prerun'
 
 interface SimulationContextValue {
@@ -50,9 +50,8 @@ interface SimulationContextValue {
   placing: boolean
   follow: boolean
   highlight: ChoiceKey | null
-  profile: { name: string; role: string }
+  day: number
   go: (screen: ScreenName) => void
-  setProfile: (profile: { name: string; role: string }) => void
   setPanel: (panel: PanelName) => void
   setLang: (lang: 'my' | 'en') => void
   startDay: () => void
@@ -69,6 +68,7 @@ interface SimulationContextValue {
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null)
+const DAYS = 7
 
 export function SimulationProvider({ children }: { children: ReactNode }) {
   const peopleRef = useRef<Person[]>(createPeople())
@@ -79,10 +79,11 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const shopRef = useRef(YOUR_SHOP)
   const runRef = useRef<RunKind>('live')
   const ahead = useRef<Map<string, Promise<Awaited<ReturnType<typeof decide>>>>>(new Map())
-  const fired = useRef<Set<number>>(new Set())
-  const queue = useRef<number[]>([])
+  const fired = useRef<Set<string>>(new Set())
+  const queue = useRef<Array<{ day: number; slot: number }>>([])
   const running = useRef(false)
   const minuteRef = useRef(6 * 60)
+  const dayRef = useRef(1)
 
   const [motion, setMotion] = useState(0)
   const [minute, setMinute] = useState(6 * 60)
@@ -107,7 +108,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const [placing, setPlacing] = useState(false)
   const [follow, setFollow] = useState(false)
   const [highlight, setHighlight] = useState<ChoiceKey | null>(null)
-  const [profile, setProfile] = useState({ name: 'Kelvin', role: 'Business Owner' })
+  const [day, setDay] = useState(1)
 
   useEffect(() => {
     playingRef.current = playing
@@ -174,17 +175,37 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     if (!playing) return
     const id = window.setInterval(() => {
       setMinute((current) => {
-        if (current >= 22 * 60) return current
-        const next = Math.min(22 * 60, current + speedRef.current)
-        minuteRef.current = next
+        const today = dayRef.current
+        if (today >= DAYS && current >= 22 * 60) return current
+        const step = Math.min(22 * 60, current + speedRef.current)
         for (const slot of SLOTS) {
-          if (slot > current && slot <= next && !fired.current.has(slot)) {
-            fired.current.add(slot)
-            queue.current.push(slot)
+          const key = `${today}:${slot}`
+          if (slot > current && slot <= step && !fired.current.has(key)) {
+            fired.current.add(key)
+            queue.current.push({ day: today, slot })
           }
         }
-        if (next >= 22 * 60) setPlaying(false)
-        return next
+        if (step >= 22 * 60 && today >= DAYS) {
+          minuteRef.current = 22 * 60
+          setPlaying(false)
+          return 22 * 60
+        }
+        if (step >= 22 * 60) {
+          const nextDay = today + 1
+          dayRef.current = nextDay
+          setDay(nextDay)
+          for (const person of peopleRef.current) {
+            person.lat = person.home.lat
+            person.lng = person.home.lng
+            person.state = 'home'
+            person.path = []
+            person.pathT = 1
+          }
+          minuteRef.current = 6 * 60
+          return 6 * 60
+        }
+        minuteRef.current = step
+        return step
       })
     }, 80)
     return () => window.clearInterval(id)
@@ -193,20 +214,20 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (queue.current.length === 0 || running.current) return
     running.current = true
-    const slot = queue.current.shift()
-    if (slot === undefined) {
+    const job = queue.current.shift()
+    if (!job) {
       running.current = false
       return
     }
-    void runSlot(slot).finally(() => {
+    void runSlot(job.day, job.slot).finally(() => {
       running.current = false
       setMotion((value) => value + 1)
     })
   }, [minute, motion])
 
-  async function runSlot(slot: number) {
+  async function runSlot(dayNum: number, slot: number) {
     const title = slotTitle(slot)
-    setDeciding(`${title}: ${peopleRef.current.length} people are deciding…`)
+    setDeciding(`Day ${dayNum} · ${title}: ${peopleRef.current.length} people are deciding…`)
     for (const person of peopleRef.current) person.state = 'deciding'
     setMotion((value) => value + 1)
 
@@ -218,7 +239,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       return { id: person.id, state, questions }
     })
 
-    const key = `${runRef.current}|${slot}|${priceRef.current}|${powerRef.current}|${shopRef.current.lat.toFixed(4)}`
+    const key = `${runRef.current}|${dayNum}|${slot}|${priceRef.current}|${powerRef.current}|${shopRef.current.lat.toFixed(4)}`
     const started = performance.now()
     let pending = ahead.current.get(key)
     if (!pending) {
@@ -236,8 +257,8 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     for (const answer of result.answers) {
       const person = peopleRef.current.find((item) => item.id === answer.id)
       if (!person) continue
-      const probabilities = openToNewShops(answer.probabilities, `${person.id}-${slot}`)
-      const choice = sampleChoice(probabilities, `${person.id}-${slot}`)
+      const probabilities = openToNewShops(answer.probabilities, `${person.id}-d${dayNum}-${slot}`)
+      const choice = sampleChoice(probabilities, `${person.id}-d${dayNum}-${slot}`)
       person.choice = choice
       person.probs = probabilities
       person.brain = result.brain
@@ -250,12 +271,12 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         person.pathT = 1
       } else {
         person.state = 'walking'
-        person.path = wanderPath(person, place, `${person.id}-${slot}`)
+        person.path = wanderPath(person, place, `${person.id}-d${dayNum}-${slot}`)
         person.pathT = 0
       }
       lines.push({
-        id: `${slot}-${person.id}`,
-        time: clockLabel(slot),
+        id: `${dayNum}-${slot}-${person.id}`,
+        time: `D${dayNum} ${clockLabel(slot)}`,
         text: `${person.name} → ${place && choice !== 'home' ? place.name : 'home'}`,
         yours: choice === 'cafe_b',
       })
@@ -263,14 +284,16 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
 
     setFeed((current) => [...lines.slice(0, 8), ...current].slice(0, 14))
     setDeciding(null)
-    const next = SLOTS.find((item) => item > slot)
+    const nextSlot = SLOTS.find((item) => item > slot)
+    const nextDay = nextSlot ? dayNum : dayNum + 1
+    const next = nextSlot ?? (dayNum < DAYS ? SLOTS[0] : undefined)
     if (next) {
       const nextItems = peopleRef.current.map((person) => ({
         id: person.id,
         state: buildState(person, next),
         questions: questionsFor(person, next, priceRef.current, powerRef.current, shopRef.current),
       }))
-      const nextKey = `${runRef.current}|${next}|${priceRef.current}|${powerRef.current}|${shopRef.current.lat.toFixed(4)}`
+      const nextKey = `${runRef.current}|${nextDay}|${next}|${priceRef.current}|${powerRef.current}|${shopRef.current.lat.toFixed(4)}`
       if (!ahead.current.has(nextKey)) {
         ahead.current.set(
           nextKey,
@@ -298,7 +321,8 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       selectedId,
       cups,
       revenue: cups * price,
-      done: minute >= 22 * 60,
+      done: day >= DAYS && minute >= 22 * 60,
+      day,
       lang,
       screen,
       panel,
@@ -307,9 +331,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       placing,
       follow,
       highlight,
-      profile,
       go: setScreen,
-      setProfile,
       setPanel,
       setLang,
       startDay: () => reset(runRef.current),
@@ -341,7 +363,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         if (!id) setFollow(false)
       },
     }),
-    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, screen, panel, lang, run, shop, placing, follow, highlight, motion, profile],
+    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, screen, panel, lang, run, shop, placing, follow, highlight, motion, day],
   )
 
   function reset(kind: RunKind) {
@@ -353,7 +375,9 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     queue.current = []
     running.current = false
     minuteRef.current = 6 * 60
+    dayRef.current = 1
     setMinute(6 * 60)
+    setDay(1)
     setFeed([])
     setSelectedId(null)
     setFollow(false)

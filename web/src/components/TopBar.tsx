@@ -2,7 +2,7 @@ import { useSimulation } from '../state/SimulationContext'
 import { clockLabel } from '../sim/format'
 
 export function TopBar() {
-  const { minute, status, deciding, lang, setLang, run, begin } = useSimulation()
+  const { minute, status, deciding, lang, setLang, run, begin, day } = useSimulation()
   const cut = minute >= 18 * 60 && minute < 21 * 60
 
   return (
@@ -20,7 +20,7 @@ export function TopBar() {
           <button type="button" className={lang === 'my' ? 'active' : ''} onClick={() => setLang('my')}>မြန်မာ</button>
           <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
         </div>
-        <span className="pill">{cut ? 'Power cut 18:00–21:00' : 'Day 27 · sunny'}</span>
+        <span className="pill">{cut ? `Day ${day} of 7 · power cut` : `Day ${day} of 7 · sunny`}</span>
         {status.mode === 'qwen' && <span className="pill brain live">Qwen 4B · GPU</span>}
         {deciding && <span className="pill deciding">{deciding}</span>}
       </div>

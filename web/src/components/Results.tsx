@@ -3,7 +3,7 @@ import type { ChoiceKey } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
 
 export function Results() {
-  const { lang, people, cups, revenue, price, power, setPanel, status, highlight, setHighlight, run } = useSimulation()
+  const { lang, people, cups, revenue, price, power, setPanel, status, highlight, setHighlight, run, done, day } = useSimulation()
   const t = (my: string, en: string) => (lang === 'my' ? my : en)
   const decided = people.filter((person) => person.choice)
   const lost = decided.filter((person) => person.choice !== 'cafe_b')
@@ -36,7 +36,7 @@ export function Results() {
       </div>
 
       <div className="stat-grid">
-        <article className="stat"><p>{t('ဒီနေ့ ခွက်', 'Cups today')}</p><strong>{cups}</strong></article>
+        <article className="stat"><p>{done ? t('၇ ရက် ခွက်', 'Cups in 7 days') : t('ခွက်', 'Cups')}</p><strong>{cups}</strong></article>
         <article className="stat"><p>{t('ဝင်ငွေ', 'Revenue')}</p><strong>{revenue.toLocaleString('en-US')} {t('ကျပ်', 'Ks')}</strong></article>
         <article className="stat"><p>{t('လာတယ် / ဆုံးဖြတ်တယ်', 'Came / decided')}</p><strong>{cups} / {decided.length}</strong></article>
         <article className="stat"><p>{t('ဦးနှောက်', 'Brain')}</p><strong>{status.mode === 'qwen' ? 'Qwen' : t('အမြန်', 'Fast')}</strong></article>
@@ -73,9 +73,9 @@ export function Results() {
       </div>
     </section>
     <section className="print-sheet">
-      <p className="kicker">ကူညီ · {run === 'prerun' ? 'Shop A' : 'Shop B'} · Day 27</p>
+      <p className="kicker">ကူညီ · {run === 'prerun' ? 'Shop A' : 'Shop B'} · {done ? '7 days' : `Day ${day} of 7`}</p>
       <h1>{title}</h1>
-      <p>{t('ဆေးတက္ကသိုလ် ဧရိယာ · နေ့တစ်နေ့ · နမူနာလူ ၆၀', 'University of Medicine area · one day · 60 demo people')}</p>
+      <p>{t('ဆေးတက္ကသိုလ် ဧရိယာ · ၇ ရက် · နမူနာလူ ၆၀', 'University of Medicine area · 7 days · 60 demo people')}</p>
       <p>{t('ဈေး', 'Price')} {price.toLocaleString('en-US')} {t('ကျပ်', 'Ks')} · {power === 'none' ? t('မီးအရန် မရှိ', 'No backup power') : power === 'solar' ? t('ဆိုလာ', 'Solar') : t('မီးစက်', 'Generator')}</p>
       <p><strong>{cups}</strong> {t('ခွက်', 'cups')} · <strong>{revenue.toLocaleString('en-US')}</strong> {t('ကျပ်', 'Ks')} · {cups} / {decided.length}</p>
       {status.mode === 'qwen' && <p>Qwen 4B · GPU</p>}

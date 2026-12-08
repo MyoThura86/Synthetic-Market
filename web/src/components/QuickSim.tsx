@@ -9,7 +9,7 @@ const POWERS: { value: Power; label: string }[] = [
 ]
 
 export function QuickSim() {
-  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setFollow, follow, setPlacing, placing } = useSimulation()
+  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setFollow, follow, setPlacing, placing, lang } = useSimulation()
   const selected = people.find((person) => person.id === selectedId) ?? null
 
   return (
@@ -82,6 +82,11 @@ export function QuickSim() {
             <button type="button" className={`btn block ${placing ? 'yellow' : ''}`} onClick={() => setPlacing(!placing)}>
               {placing ? 'Click the map' : 'Move your shop'}
             </button>
+            {done && (
+              <button type="button" className="btn yellow block" onClick={() => setPanel('results')}>
+                {lang === 'my' ? 'အစီရင်ခံစာ ထုတ်မယ်' : 'Generate report'}
+              </button>
+            )}
             <button
               type="button"
               className="btn yellow block"

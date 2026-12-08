@@ -2,7 +2,7 @@ import { BottomTicker } from './components/BottomTicker'
 import { Evidence } from './components/Evidence'
 import { Interview } from './components/Interview'
 import { Landing } from './components/Landing'
-import { AdvisorPage, InsightsPage, ProfilePage, ProjectsPage, ResultsPage, SettingsPage } from './components/TemplatePages'
+import { AdvisorPage, InsightsPage, ProjectsPage, ResultsPage, SettingsPage } from './components/TemplatePages'
 import { MapStage } from './components/MapStage'
 import { QuickSim } from './components/QuickSim'
 import { Results } from './components/Results'
@@ -34,7 +34,6 @@ function Shell() {
       <div className="studio-main">
         {fullPage ? (
           <div className="template-wrap">
-            {panel === 'profile' && <ProfilePage />}
             {panel === 'settings' && <SettingsPage />}
             {panel === 'advisor' && <AdvisorPage />}
             {panel === 'simresults' && <ResultsPage />}

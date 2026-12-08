@@ -23,62 +23,6 @@ function advise(question: string, price: number, power: Power, cups: number, dec
 
 const SETTINGS = ['General', 'Simulation', 'Notification'] as const
 
-export function ProfilePage() {
-  const { profile, setProfile } = useSimulation()
-  const [editing, setEditing] = useState(false)
-  const [name, setName] = useState(profile.name)
-  const [role, setRole] = useState(profile.role)
-
-  return (
-    <section className="template-page">
-      <h2>My Profile</h2>
-      <div className="profile-head">
-        <div>
-          <p className="kicker">This browser</p>
-          <p className="role-line">{profile.role}</p>
-        </div>
-        <button
-          type="button"
-          className="btn yellow"
-          onClick={() => {
-            if (editing) {
-              setProfile({
-                name: name.trim() || profile.name,
-                role: role.trim() || profile.role,
-              })
-              setEditing(false)
-              return
-            }
-            setName(profile.name)
-            setRole(profile.role)
-            setEditing(true)
-          }}
-        >
-          {editing ? 'Save profile' : 'Edit Profile'}
-        </button>
-      </div>
-      {editing ? (
-        <form className="profile-edit" onSubmit={(event) => event.preventDefault()}>
-          <label>
-            Full name
-            <input value={name} onChange={(event) => setName(event.target.value)} />
-          </label>
-          <label>
-            Role
-            <input value={role} onChange={(event) => setRole(event.target.value)} />
-          </label>
-        </form>
-      ) : (
-        <dl className="profile-list">
-          <div><dt>Full Name</dt><dd>{profile.name}</dd></div>
-          <div><dt>Role</dt><dd>{profile.role}</dd></div>
-          <div><dt>Saved</dt><dd>This browser</dd></div>
-        </dl>
-      )}
-    </section>
-  )
-}
-
 export function SettingsPage() {
   const [tab, setTab] = useState<(typeof SETTINGS)[number]>('General')
 

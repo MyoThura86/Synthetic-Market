@@ -12,15 +12,14 @@ const ITEMS: Array<{ id: PanelName; label: string }> = [
 ]
 
 export function Sidebar() {
-  const { panel, setPanel, go, profile } = useSimulation()
-  const initial = profile.name.trim().charAt(0).toUpperCase() || 'K'
+  const { panel, setPanel, go } = useSimulation()
 
   return (
     <aside className="sidebar">
       <button type="button" className="logo-home" onClick={() => go('landing')}>
         <Logo light title="Mandalay Coffee" />
       </button>
-      <nav className="side-nav">
+      <nav className="side-nav" aria-label="Studio">
         <button type="button" className="nav-item" onClick={() => go('landing')}>
           Landing
         </button>
@@ -35,13 +34,6 @@ export function Sidebar() {
           </button>
         ))}
       </nav>
-      <button type="button" className="side-user" onClick={() => setPanel('profile')}>
-        <span className="avatar">{initial}</span>
-        <span>
-          {profile.name}
-          <small>{profile.role}</small>
-        </span>
-      </button>
     </aside>
   )
 }
