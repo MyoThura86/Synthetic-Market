@@ -18,6 +18,11 @@ export const CHOICE_LABEL: Record<ChoiceKey, string> = {
   moe_wai: 'Grand Moe Wai Kyaw Cafe',
   lotteria: 'Lotteria 30th',
   sp_bakery: 'SP Bakery and Cafe',
+  thirty_oven: 'Thirty Oven',
+  hostel_tea: 'Hostel Lane Tea',
+  white_coat: 'White Coat Coffee',
+  night_pearls: 'Night Shift Pearls',
+  anatomy: 'Anatomy Break',
 }
 
 const FIELD: Place[] = [
@@ -91,7 +96,7 @@ const FIELD: Place[] = [
     aircon: true,
     seats: 22,
     yours: false,
-    optionKey: null,
+    optionKey: 'thirty_oven',
     reviews: [
       { source: 'Note', date: '2026-08-20', rating: 4, text: 'Bread is good if you buy it the same day.' },
       { source: 'Note', date: '2026-04-09', rating: 4, text: 'Quiet enough to sit with a coffee.' },
@@ -110,7 +115,7 @@ const FIELD: Place[] = [
     aircon: false,
     seats: 24,
     yours: false,
-    optionKey: null,
+    optionKey: 'hostel_tea',
     reviews: [
       { source: 'Note', date: '2026-07-01', rating: 4, text: 'Opens early, plain tea, low price.' },
       { source: 'Note', date: '2026-03-18', rating: 3, text: 'No aircon. Fine before noon.' },
@@ -129,7 +134,7 @@ const FIELD: Place[] = [
     aircon: true,
     seats: 18,
     yours: false,
-    optionKey: null,
+    optionKey: 'white_coat',
     reviews: [
       { source: 'Note', date: '2026-09-12', rating: 4, text: 'Students and staff share the tables.' },
       { source: 'Note', date: '2026-02-27', rating: 4, text: 'Coffee is steady, not fancy.' },
@@ -148,7 +153,7 @@ const FIELD: Place[] = [
     aircon: true,
     seats: 12,
     yours: false,
-    optionKey: null,
+    optionKey: 'night_pearls',
     reviews: [
       { source: 'Note', date: '2026-10-02', rating: 4, text: 'Stays open later than the tea shops.' },
       { source: 'Note', date: '2026-06-21', rating: 3, text: 'Sweet drinks, and the room is small.' },
@@ -167,7 +172,7 @@ const FIELD: Place[] = [
     aircon: false,
     seats: 26,
     yours: false,
-    optionKey: null,
+    optionKey: 'anatomy',
     reviews: [
       { source: 'Note', date: '2026-08-30', rating: 4, text: 'Useful between classes.' },
       { source: 'Note', date: '2026-05-06', rating: 4, text: 'People stay because the wifi holds.' },

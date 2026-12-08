@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { CAMPUS, STUDY_BOUNDS, places } from '../demo/places'
+import { sceneFor } from '../sim/format'
 import type { ChoiceKey, Person, Place } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
 
@@ -16,7 +17,7 @@ interface OsmFeature {
 }
 
 export function MapStage() {
-  const { people, minute, price, power, shop, selectPerson, setShop, selectedId, cups, deciding, lang, playing, highlight, follow, placing } = useSimulation()
+  const { people, minute, price, power, shop, selectPerson, setShop, selectedId, cups, deciding, lang, playing, highlight, follow, placing, day } = useSimulation()
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -31,6 +32,7 @@ export function MapStage() {
   const markers = useRef<L.Marker[]>([])
   const [hover, setHover] = useState<{ person: Person; x: number; y: number } | null>(null)
   const night = minute >= 18 * 60
+  const cut = sceneFor(day, minute).powerCut === 'now'
 
   peopleRef.current = people
   selectRef.current = selectPerson
@@ -163,7 +165,7 @@ export function MapStage() {
   }, [price, power, shop, night])
 
   return (
-    <div className={`map-stage ${night ? 'is-night' : ''} ${minute >= 18 * 60 && minute < 21 * 60 ? 'is-cut' : ''} ${minute < 7 * 60 ? 'is-dawn' : ''}`}>
+    <div className={`map-stage ${night ? 'is-night' : ''} ${cut ? 'is-cut' : ''} ${minute < 7 * 60 ? 'is-dawn' : ''}`}>
       <div ref={hostRef} className="leaflet-host" />
       <div className="sky" />
       <canvas ref={canvasRef} className="people-layer" />
@@ -175,7 +177,7 @@ export function MapStage() {
       )}
       {placing && <div className="dawn-card">{lang === 'my' ? 'မြေပုံပေါ်မှာ ဆိုင်နေရာရွေးပါ' : 'Click the map to place your shop'}</div>}
       {deciding && <div className="map-events"><span className="event-chip">{deciding}</span></div>}
-      {minute >= 18 * 60 && minute < 21 * 60 && (
+      {cut && (
         <div className="map-events" style={{ top: deciding ? 48 : 12 }}>
           <span className="event-chip">⚡ {lang === 'my' ? 'မီးပြတ် 18:00–21:00' : 'Power cut 18:00–21:00'}</span>
         </div>
@@ -454,5 +456,10 @@ function personColor(person: Person) {
   if (person.choice === 'moe_wai') return '#3d4a8a'
   if (person.choice === 'lotteria') return '#a33b3b'
   if (person.choice === 'sp_bakery') return '#8a6a2a'
+  if (person.choice === 'thirty_oven') return '#a56b32'
+  if (person.choice === 'hostel_tea') return '#6e5340'
+  if (person.choice === 'white_coat') return '#3f6f8a'
+  if (person.choice === 'night_pearls') return '#7a3e78'
+  if (person.choice === 'anatomy') return '#2f6b62'
   return 'rgba(140,125,105,0.85)'
 }

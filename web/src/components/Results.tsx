@@ -3,7 +3,7 @@ import type { ChoiceKey } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
 
 export function Results() {
-  const { lang, people, cups, revenue, price, power, setPanel, status, highlight, setHighlight, run, done, day } = useSimulation()
+  const { lang, people, cups, revenue, price, power, setPanel, setAskReturn, status, highlight, setHighlight, run, done, day } = useSimulation()
   const t = (my: string, en: string) => (lang === 'my' ? my : en)
   const decided = people.filter((person) => person.choice)
   const lost = decided.filter((person) => person.choice !== 'cafe_b')
@@ -67,7 +67,7 @@ export function Results() {
       </article>
 
       <div className="actions">
-        <button type="button" className="btn btn-outline" onClick={() => setPanel('interview')}>{t('ဖောက်သည်ကို မေး', 'Ask a person')}</button>
+        <button type="button" className="btn btn-outline" onClick={() => { setAskReturn('results'); setPanel('interview') }}>{t('ဖောက်သည်ကို မေး', 'Ask a person')}</button>
         <button type="button" className="btn btn-primary" onClick={() => setPanel('whatif')}>{t('What-if စမ်း', 'Try a what-if')}</button>
         <button type="button" className="btn" onClick={() => window.print()}>{t('ပရင့်', 'Print')}</button>
       </div>

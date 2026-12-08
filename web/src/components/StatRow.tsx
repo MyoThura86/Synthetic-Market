@@ -9,12 +9,12 @@ export function StatRow() {
       <article>
         <p>Cups today</p>
         <strong>{cups}</strong>
-        <span>counted when someone arrives</span>
+        <span>cups they paid for</span>
       </article>
       <article className="purple">
         <p>Revenue today</p>
         <strong>{revenue.toLocaleString('en-US')} Ks</strong>
-        <span>cups × your price</span>
+        <span>spent at your shop</span>
       </article>
       <article>
         <p>Decisions</p>

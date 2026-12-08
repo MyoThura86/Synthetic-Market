@@ -48,8 +48,21 @@ export function describeOption(key: ChoiceKey, place: Place | undefined, person:
   return `${place.name}: ${place.price} Ks, ${dist} m away, has ${features(place)}.`
 }
 
-export function buildState(person: Person, minute: number) {
-  const powerCut = minute >= 18 * 60 && minute < 21 * 60 ? 'now' : 'none'
+export function sceneFor(day: number, minute: number, personId = '') {
+  const calendarDay = 20 + Math.min(7, Math.max(1, day))
+  const weather = hashUnit(`mandalay-weather-${day * 17}`) < 0.35 ? 'rain' : 'sunny'
+  const cutToday = hashUnit(`mandalay-cut-${day * 17}`) < 0.5
+  const powerCut = cutToday && minute >= 18 * 60 && minute < 21 * 60 ? 'now' : 'none'
+  const exam = personId !== '' && hashUnit(`exam:${personId}`) < 0.45
+  return { calendarDay, weather, cutToday, powerCut, exam }
+}
+
+export function buildState(person: Person, minute: number, day = 1) {
+  const scene = sceneFor(day, minute, person.id)
+  const exam = person.group === 'student' && scene.exam
+  const earlier = person.memory
+    ? `Earlier today: ${person.memory}. Stops today: ${person.outings}. `
+    : 'Earlier today: none. Stops today: 0. '
   const profile =
     `Profile: ${person.age}-year-old ${person.gender} ${person.occupation} in ${person.township}. ` +
     `${person.incomeType} ${person.monthlyIncome} Ks per month, paid ${person.payday}. ` +
@@ -60,11 +73,12 @@ export function buildState(person: Person, minute: number) {
     `wifi importance ${person.needsWifi}/5, aircon importance ${person.needsAircon}/5. ` +
     `Travels by ${person.transport}.`
   const situation =
-    `Situation: Day 27 of the month, ${slotName(minute)}. ` +
-    `Wallet: ${person.wallet} Ks. Sunny/rain: sunny. ` +
-    `Power cut: ${powerCut}. ` +
+    `Situation: Day ${scene.calendarDay} of the month, ${slotName(minute)}. ` +
+    `Wallet: ${person.wallet} Ks. Sunny/rain: ${scene.weather}. ` +
+    `Power cut: ${scene.powerCut}. ` +
+    earlier +
     `Social event: none. ` +
-    `Exam week: ${person.group === 'student' ? 'True' : 'False'}.`
+    `Exam week: ${exam ? 'True' : 'False'}.`
   return `${profile}\n${situation}`
 }
 
@@ -147,7 +161,7 @@ export function hashUnit(seed: string) {
   return (h >>> 0) / 4294967296
 }
 
-const ADDED: ChoiceKey[] = ['unique_tea', 'min_thiha', 'mingalabar', 'moe_wai', 'lotteria', 'sp_bakery']
+const ADDED: ChoiceKey[] = ['unique_tea', 'min_thiha', 'mingalabar', 'moe_wai', 'lotteria', 'sp_bakery', 'thirty_oven', 'hostel_tea', 'white_coat', 'night_pearls', 'anatomy']
 
 export function openToNewShops(probs: Partial<Record<ChoiceKey, number>>, seed: string) {
   if (ADDED.every((key) => (probs[key] ?? 0) > 0)) return probs

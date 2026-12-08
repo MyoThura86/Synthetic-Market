@@ -312,8 +312,9 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
 }
 .segment button.on { background: var(--yellow); }
 .feed ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.feed li { display: grid; grid-template-columns: 48px 1fr; gap: 6px; font-size: 13px; }
-.feed li.yours { background: #fff4c2; border-radius: 8px; padding: 4px; }
+.feed li { font-size: 13px; }
+.feed li button { display: grid; grid-template-columns: 48px 1fr; gap: 6px; width: 100%; text-align: left; background: transparent; border: 0; font: inherit; cursor: pointer; padding: 2px 4px; }
+.feed li.yours button { background: #fff4c2; border-radius: 8px; }
 .feed span { color: var(--muted); }
 .person-card h2 { margin: 0; font-size: 20px; }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }

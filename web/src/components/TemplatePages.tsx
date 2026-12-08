@@ -12,8 +12,8 @@ const POWER_LABEL: Record<Power, string> = {
 
 function advise(question: string, price: number, power: Power, cups: number, decided: number) {
   const powerLine = power === 'none'
-    ? 'This shop has no generator or solar. From 18:00 to 21:00 the day includes a power cut, and a powered shop scores higher during that cut. That is a score change, not a measured percent.'
-    : `This shop uses ${POWER_LABEL[power]}. From 18:00 to 21:00 the day includes a power cut, and that power stays in the shop score.`
+    ? 'This shop has no generator or solar. Some evenings in the week include a power cut, and a powered shop scores higher during that cut. That is a score change, not a measured accuracy.'
+    : `This shop uses ${POWER_LABEL[power]}. Some evenings in the week include a power cut, and that power stays in the shop score.`
   const runLine = decided === 0
     ? 'This day has no decisions yet. စမ်းသပ်မယ် starts the 60 people.'
     : `This day so far: ${cups} cups, ${decided} decisions, latte at ${price.toLocaleString('en-US')} Ks.`
@@ -124,7 +124,7 @@ export function ResultsPage() {
         </div>
       )}
       {tab === 'Cost' && <p className="lede">This demo does not record rent, wages, or stock, so there is no cost figure.</p>}
-      {tab === 'Profit' && <p className="lede">Profit needs those costs. This day only knows cups times the latte price.</p>}
+      {tab === 'Profit' && <p className="lede">Profit needs those costs. This run only knows the money spent at your shop.</p>}
     </section>
   )
 }
@@ -143,7 +143,7 @@ export function InsightsPage() {
         <div><dt>Shops</dt><dd>{shops} field shops, plus yours</dd></div>
         <div><dt>Latte</dt><dd>{price.toLocaleString('en-US')} Ks</dd></div>
         <div><dt>Power</dt><dd>{POWER_LABEL[power]}</dd></div>
-        <div><dt>Scenario</dt><dd>Day 27, sunny, power cut 18:00–21:00</dd></div>
+        <div><dt>Scenario</dt><dd>Seven days, 21–27. Weather, the evening cut, and who has exams change by day. No accuracy figure.</dd></div>
         <div><dt>Decisions</dt><dd>{decided}</dd></div>
         <div><dt>Cups</dt><dd>{cups}</dd></div>
         <div><dt>Revenue</dt><dd>{revenue.toLocaleString('en-US')} Ks</dd></div>

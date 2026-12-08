@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Power } from '../demo/types'
-import { localDecide } from '../sim/client'
+import { localDecide, outingFor } from '../sim/client'
 import { SLOTS, buildState, questionsFor, sampleChoice } from '../sim/format'
 import { useSimulation } from '../state/SimulationContext'
 
@@ -14,7 +14,10 @@ function replayCups(people: ReturnType<typeof useSimulation>['people'], price: n
     }))
     const result = localDecide(items)
     for (const answer of result.answers) {
-      if (sampleChoice(answer.probabilities, `${answer.id}-${slot}`) === 'cafe_b') cups += 1
+      const choice = sampleChoice(answer.probabilities, `${answer.id}-${slot}`)
+      if (choice !== 'cafe_b') continue
+      const state = items.find((item) => item.id === answer.id)?.state ?? ''
+      cups += outingFor(state, choice, price).cups
     }
   }
   return cups

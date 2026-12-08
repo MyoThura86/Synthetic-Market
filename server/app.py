@@ -88,10 +88,14 @@ def fast_scores(state: str, questions: str) -> dict[str, float]:
     scores: dict[str, float] = {}
     for key, desc in criteria.items():
         score = 0.2
+        stops_match = re.search(r"Stops today: (\d+)", state)
+        stops = int(stops_match.group(1)) if stops_match else 0
         if key == "home":
             score += 1.1 if wallet < 8000 else 0.2
             if cut:
                 score -= 0.2
+            if stops > 0:
+                score += 0.55
         else:
             price_match = re.search(r"(\d+) Ks", desc)
             price = int(price_match.group(1)) if price_match else 0
@@ -108,6 +112,8 @@ def fast_scores(state: str, questions: str) -> dict[str, float]:
                 score -= 1.3
             if exam and "wifi" in desc:
                 score += 0.7
+            if stops > 0:
+                score -= 0.35
         scores[key] = score
     return softmax(scores)
 

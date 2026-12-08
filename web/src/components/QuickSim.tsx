@@ -9,7 +9,7 @@ const POWERS: { value: Power; label: string }[] = [
 ]
 
 export function QuickSim() {
-  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setFollow, follow, setPlacing, placing, lang } = useSimulation()
+  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setAskReturn, setFollow, follow, setPlacing, placing, lang } = useSimulation()
   const selected = people.find((person) => person.id === selectedId) ?? null
 
   return (
@@ -29,7 +29,7 @@ export function QuickSim() {
               <p className="muted">{[selected.brain === 'qwen' ? 'Qwen 4B' : selected.brain === 'saved' ? 'Saved answer' : '', selected.memory].filter(Boolean).join(' · ')}</p>
             )}
             <div className="actions">
-              <button type="button" className="btn" onClick={() => setPanel('interview')}>Ask</button>
+              <button type="button" className="btn" onClick={() => { setAskReturn('sim'); setPanel('interview') }}>Ask</button>
               <button type="button" className={`btn ${follow ? 'yellow' : ''}`} onClick={() => setFollow(!follow)}>Follow</button>
             </div>
             <ul className="bars">
@@ -106,8 +106,10 @@ export function QuickSim() {
           <ul>
             {feed.map((line) => (
               <li key={line.id} className={line.yours ? 'yours' : ''}>
-                <span>{line.time}</span>
-                {line.text}
+                <button type="button" onClick={() => selectPerson(line.id.slice(line.id.lastIndexOf('-') + 1))}>
+                  <span>{line.time}</span>
+                  {line.text}
+                </button>
               </li>
             ))}
           </ul>

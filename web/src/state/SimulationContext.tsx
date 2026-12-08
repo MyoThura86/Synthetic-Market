@@ -10,7 +10,7 @@ import {
 import { YOUR_SHOP, choicePlaces } from '../demo/places'
 import { createPeople } from '../demo/people'
 import type { BrainStatus, ChoiceKey, FeedLine, Person, Power } from '../demo/types'
-import { decide, fetchStatus, localDecide, reasonFor } from '../sim/client'
+import { decide, fetchStatus, localDecide, outingFor, reasonFor } from '../sim/client'
 import {
   SLOTS,
   buildState,
@@ -53,6 +53,8 @@ interface SimulationContextValue {
   day: number
   go: (screen: ScreenName) => void
   setPanel: (panel: PanelName) => void
+  askReturn: PanelName
+  setAskReturn: (panel: PanelName) => void
   setLang: (lang: 'my' | 'en') => void
   startDay: () => void
   begin: (kind: RunKind) => void
@@ -102,6 +104,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [screen, setScreen] = useState<ScreenName>('landing')
   const [panel, setPanel] = useState<PanelName>('sim')
+  const [askReturn, setAskReturn] = useState<PanelName>('sim')
   const [lang, setLang] = useState<'my' | 'en'>('my')
   const [run, setRun] = useState<RunKind>('live')
   const [shop, setShopState] = useState(YOUR_SHOP)
@@ -152,11 +155,11 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         person.lng = pos.lng
         if (person.pathT >= 1) {
           person.state = person.choice === 'home' ? 'home' : 'buying'
-          if (person.choice === 'cafe_b') {
-            person.visits += 1
-            person.memory = 'Came to your shop'
-            person.flashUntil = performance.now() + 1100
-          }
+          if (person.pendingCups > 0) person.flashUntil = performance.now() + 1100
+          person.visits += person.pendingCups
+          person.spentYours += person.pendingSpend
+          person.pendingCups = 0
+          person.pendingSpend = 0
           arrived = true
         }
       }
@@ -195,6 +198,10 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
           dayRef.current = nextDay
           setDay(nextDay)
           for (const person of peopleRef.current) {
+            person.visits += person.pendingCups
+            person.spentYours += person.pendingSpend
+            person.pendingCups = 0
+            person.pendingSpend = 0
             person.lat = person.home.lat
             person.lng = person.home.lng
             person.state = 'home'
@@ -231,8 +238,15 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     for (const person of peopleRef.current) person.state = 'deciding'
     setMotion((value) => value + 1)
 
+    for (const person of peopleRef.current) {
+      if (person.bookedDay === dayNum) continue
+      person.wallet = person.baseWallet
+      person.memory = ''
+      person.outings = 0
+      person.bookedDay = dayNum
+    }
     const items = peopleRef.current.map((person) => {
-      const state = buildState(person, slot)
+      const state = buildState(person, slot, dayNum)
       const questions = questionsFor(person, slot, priceRef.current, powerRef.current, shopRef.current)
       person.sentState = state
       person.sentQuestions = questions
@@ -265,6 +279,19 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       person.elapsedMs = answer.elapsed_ms
       person.reason = reasonFor(person, choice, slot, powerRef.current)
       const place = places.find((item) => item.optionKey === choice)
+      const shopPrice = choice === 'cafe_b' ? priceRef.current : place?.price ?? 0
+      const outing = outingFor(person.sentState, choice, shopPrice)
+      person.wallet = Math.max(0, person.wallet - outing.spent)
+      if (choice !== 'home') {
+        person.outings += 1
+        const paid = outing.spent > 0 ? `spent ${outing.spent}${outing.withFriends ? ', with friends' : ''}` : 'could not pay'
+        const note = `${slotNameSafe(slot)}: ${place?.name ?? choice}, ${paid}`
+        person.memory = person.memory ? `${person.memory}; ${note}` : note
+      }
+      if (choice === 'cafe_b') {
+        person.pendingCups += outing.cups
+        person.pendingSpend += outing.spent
+      }
       if (!place || choice === 'home') {
         person.state = 'home'
         person.path = []
@@ -288,11 +315,17 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     const nextDay = nextSlot ? dayNum : dayNum + 1
     const next = nextSlot ?? (dayNum < DAYS ? SLOTS[0] : undefined)
     if (next) {
-      const nextItems = peopleRef.current.map((person) => ({
-        id: person.id,
-        state: buildState(person, next),
-        questions: questionsFor(person, next, priceRef.current, powerRef.current, shopRef.current),
-      }))
+      const morning = !nextSlot
+      const nextItems = peopleRef.current.map((person) => {
+        const view = morning
+          ? { ...person, wallet: person.baseWallet, memory: '', outings: 0, lat: person.home.lat, lng: person.home.lng }
+          : person
+        return {
+          id: person.id,
+          state: buildState(view, next, nextDay),
+          questions: questionsFor(view, next, priceRef.current, powerRef.current, shopRef.current),
+        }
+      })
       const nextKey = `${runRef.current}|${nextDay}|${next}|${priceRef.current}|${powerRef.current}|${shopRef.current.lat.toFixed(4)}`
       if (!ahead.current.has(nextKey)) {
         ahead.current.set(
@@ -305,7 +338,8 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const cups = peopleRef.current.reduce((sum, person) => sum + person.visits, 0)
+  const cups = peopleRef.current.reduce((sum, person) => sum + person.visits + person.pendingCups, 0)
+  const revenue = peopleRef.current.reduce((sum, person) => sum + person.spentYours + person.pendingSpend, 0)
 
   const value = useMemo<SimulationContextValue>(
     () => ({
@@ -320,7 +354,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       feed,
       selectedId,
       cups,
-      revenue: cups * price,
+      revenue,
       done: day >= DAYS && minute >= 22 * 60,
       day,
       lang,
@@ -333,6 +367,8 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       highlight,
       go: setScreen,
       setPanel,
+      askReturn,
+      setAskReturn,
       setLang,
       startDay: () => reset(runRef.current),
       begin: (kind) => reset(kind),
@@ -363,7 +399,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         if (!id) setFollow(false)
       },
     }),
-    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, screen, panel, lang, run, shop, placing, follow, highlight, motion, day],
+    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, revenue, screen, panel, lang, run, shop, placing, follow, highlight, motion, day, askReturn],
   )
 
   function reset(kind: RunKind) {

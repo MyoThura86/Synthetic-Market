@@ -59,9 +59,11 @@ function scoreState(state: string, questions: string): Partial<Record<ChoiceKey,
   const scores: Record<string, number> = {}
   for (const [key, desc] of Object.entries(criteria)) {
     let score = 0.2
-    if (key === 'home') {
+      if (key === 'home') {
       score += wallet < 8000 ? 1.1 : 0.2
       if (cut) score -= 0.2
+      const stops = Number(state.match(/Stops today: (\d+)/)?.[1] ?? 0)
+      if (stops > 0) score += 0.55
     } else {
       const price = Number(desc.match(/(\d+) Ks/)?.[1] ?? 0)
       const metersAway = Number(desc.match(/(\d+) m away/)?.[1] ?? 400)
@@ -72,6 +74,8 @@ function scoreState(state: string, questions: string): Partial<Record<ChoiceKey,
       if (cut && powered) score += 1.7
       if (cut && desc.includes('no special features')) score -= 1.3
       if (exam && desc.includes('wifi')) score += 0.7
+      const stops = Number(state.match(/Stops today: (\d+)/)?.[1] ?? 0)
+      if (stops > 0) score -= 0.35
       score += hashUnit(state + key) * 0.15
     }
     scores[key] = score
@@ -108,5 +112,23 @@ export function reasonFor(person: Person, choice: ChoiceKey, minute: number, you
   if (choice === 'moe_wai') return 'မိုးဝေကျော်ကဖေးကို သွားတယ်။'
   if (choice === 'lotteria') return 'လော့တေးရီးယားကို သွားတယ်။'
   if (choice === 'sp_bakery') return 'အက်စ်ပီမုန့်ဆိုင်ကို သွားတယ်။'
+  if (choice === 'thirty_oven') return 'သုံးဆယ်မုန့်ဆိုင်ကို သွားတယ်။'
+  if (choice === 'hostel_tea') return 'ဟော့စတယ်လိပ်က ပိုသက်သာတယ်။'
+  if (choice === 'white_coat') return 'အဖြူကုတ်ကော်ဖီကို သွားတယ်။'
+  if (choice === 'night_pearls') return 'ညဆိုင်းပုလဲကို သွားတယ်။'
+  if (choice === 'anatomy') return 'ခန္ဓာဗေဒနားနေဆိုင်ကို သွားတယ်။'
   return 'ဒီရွေးချယ်မှုက အမှတ်အများဆုံး။'
+}
+
+export function outingFor(state: string, choice: ChoiceKey, shopPrice: number) {
+  if (choice === 'home' || shopPrice <= 0) return { withFriends: false, spendLevel: 0, spent: 0, cups: 0 }
+  const wallet = Number(state.match(/Wallet: (\d+)/)?.[1] ?? 0)
+  const social = Number(state.match(/social (\d)\/5/)?.[1] ?? 3)
+  const roll = hashUnit(`${state}:${choice}:outing`)
+  const withFriends = social >= 4 ? roll > 0.35 : social <= 2 ? roll > 0.82 : roll > 0.58
+  const affordable = Math.min(withFriends ? 2 : 1, Math.floor(wallet / shopPrice))
+  const spent = affordable * shopPrice
+  const cups = choice === 'cafe_b' ? affordable : 0
+  const spendLevel = spent <= 0 ? 0 : spent < 5000 ? 1 : spent <= 10000 ? 2 : 3
+  return { withFriends, spendLevel, spent, cups }
 }

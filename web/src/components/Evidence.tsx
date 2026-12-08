@@ -18,7 +18,7 @@ export function Evidence() {
         <article className="card">
           <h3>{t('နမူနာ', 'Demo')}</h3>
           <p>{t('ဆိုင် ၈ ဆိုင်နဲ့ သင့်ဆိုင်။ လူ ၆၀ ရဲ့ ပရိုဖိုင်။', 'The 8 shops and your shop. The 60 profiles.')}</p>
-          <p>{t('နေ့ ၂၇၊ နေသာ၊ ည ၆ နာရီ မီးပြတ်က ဒီပွဲအတွက် ဇာတ်လမ်း။', 'Day 27, sunny, and the 6pm cut are the story for this demo.')}</p>
+          <p>{t('၇ ရက်။ ရာသီဥတု၊ မီးပြတ်၊ စာမေးပွဲက နေ့အလိုက် ပြောင်းတယ်။ တိကျမှု ရာခိုင်နှုန်း မတိုင်းရသေးဘူး။', 'Seven days. Weather, the power cut, and exams change by day. Accuracy is not measured, so there is no percentage.')}</p>
         </article>
         <article className="card">
           <h3>{t('နောက်တစ်ဆင့်', 'Next')}</h3>

@@ -1,4 +1,4 @@
-export type ChoiceKey = 'home' | 'tea_shop' | 'cafe_b' | 'premium_cafe' | 'bubble_tea' | 'unique_tea' | 'min_thiha' | 'mingalabar' | 'moe_wai' | 'lotteria' | 'sp_bakery'
+export type ChoiceKey = 'home' | 'tea_shop' | 'cafe_b' | 'premium_cafe' | 'bubble_tea' | 'unique_tea' | 'min_thiha' | 'mingalabar' | 'moe_wai' | 'lotteria' | 'sp_bakery' | 'thirty_oven' | 'hostel_tea' | 'white_coat' | 'night_pearls' | 'anatomy'
 export type Power = 'none' | 'generator' | 'solar'
 export type PersonState = 'home' | 'deciding' | 'walking' | 'buying'
 export type BrainName = 'qwen' | 'fast' | 'saved'
@@ -63,6 +63,14 @@ export interface Person {
   lat: number
   lng: number
   wallet: number
+  baseWallet: number
+  /** Highest cup price this person says they will consider, in Ks. */
+  okayPrice: number
+  outings: number
+  spentYours: number
+  pendingCups: number
+  pendingSpend: number
+  bookedDay: number
   mood: string
   state: PersonState
   choice: ChoiceKey | null
