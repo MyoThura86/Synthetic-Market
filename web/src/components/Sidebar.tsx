@@ -8,7 +8,7 @@ const ITEMS: Array<{ id: PanelName; label: string; icon: typeof House }> = [
   { id: 'sim', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'simresults', label: 'Simulation', icon: Play },
   { id: 'insights', label: 'Data & insights', icon: ChartColumn },
-  { id: 'advisor', label: 'AI Advisor', icon: Sparkles },
+  { id: 'advisor', label: 'Advisor', icon: Sparkles },
   { id: 'projects', label: 'Projects', icon: Folder },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { jobLabel } from '../demo/people'
 import { CHOICE_LABEL } from '../demo/places'
 import { PRICE_MAX, PRICE_MIN, type Power, type SpendKey } from '../demo/types'
@@ -27,10 +28,32 @@ function prettyQuestions(raw: string) {
 export function QuickSim() {
   const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setAskReturn, setFollow, follow, setPlacing, placing, lang } = useSimulation()
   const selected = people.find((person) => person.id === selectedId) ?? null
+  const [priceText, setPriceText] = useState(String(price))
+  const [priceFocused, setPriceFocused] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  useEffect(() => {
+    if (!priceFocused) setPriceText(String(price))
+  }, [price, priceFocused])
+  useEffect(() => {
+    if (selectedId) setSheetOpen(true)
+  }, [selectedId])
+
+  function commitPrice(raw: string) {
+    const next = Number(raw)
+    if (Number.isFinite(next) && raw.trim() !== '') setPrice(next)
+    setPriceFocused(false)
+  }
 
   return (
-    <aside className="quick">
-      <header>Quick simulation</header>
+    <aside className={`quick ${sheetOpen ? 'is-open' : ''}`}>
+      <header>
+        <span className="quick-title">Quick simulation</span>
+        <button type="button" className="sheet-toggle" aria-expanded={sheetOpen} onClick={() => setSheetOpen((open) => !open)}>
+          {sheetOpen
+            ? (lang === 'my' ? 'ပိတ်မယ်' : 'Close')
+            : `Signature drink · ${price.toLocaleString('en-US')} Ks`}
+        </button>
+      </header>
       <div className="quick-body">
         {selected ? (
           <article className="person-card">
@@ -95,14 +118,25 @@ export function QuickSim() {
               <span className="hint">၅,၀၀၀ – ၂၀,၀၀၀ ကျပ် · 5,000–20,000 Ks</span>
               <strong>{price.toLocaleString('en-US')} Ks</strong>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                enterKeyHint="done"
+                autoComplete="off"
                 min={PRICE_MIN}
                 max={PRICE_MAX}
-                step={100}
-                value={price}
+                value={priceText}
+                aria-label="Signature drink"
+                onFocus={() => setPriceFocused(true)}
                 onChange={(event) => {
-                  const next = Number(event.target.value)
-                  if (Number.isFinite(next)) setPrice(next)
+                  const raw = event.target.value.replace(/[^\d]/g, '')
+                  setPriceText(raw)
+                  const next = Number(raw)
+                  if (raw.length >= 4 && next >= PRICE_MIN && next <= PRICE_MAX) setPrice(next)
+                  else if (next > PRICE_MAX) setPrice(PRICE_MAX)
+                }}
+                onBlur={(event) => commitPrice(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') (event.target as HTMLInputElement).blur()
                 }}
               />
               <input type="range" min={PRICE_MIN} max={PRICE_MAX} step={100} value={price} onChange={(event) => setPrice(Number(event.target.value))} />

@@ -127,18 +127,31 @@ export function AdvisorPage() {
   const { price, power, cups, people } = useSimulation()
   const samples = demoTurns(price, power, cups, people)
   const [draft, setDraft] = useState('')
+  const [picked, setPicked] = useState<number | null>(null)
   const [extra, setExtra] = useState<DemoTurn[]>([])
+  const shown = picked === null ? null : samples[picked]
 
   return (
     <section className="template-page">
-      <h2>AI Business Advisor</h2>
-      <p className="lede">Demo questions from this simulation. · ဒီ simulation ကနေ နမူနာမေးခွန်း။</p>
-      {samples.map((turn) => (
-        <div key={turn.qEn}>
-          <article className="advisor-q"><Bilingual my={turn.qMy} en={turn.qEn} /></article>
-          <article className="advisor-a"><Bilingual my={turn.aMy} en={turn.aEn} /></article>
-        </div>
-      ))}
+      <h2>Advisor</h2>
+      <p className="lede">Suggested questions · အကြံပြုမေးခွန်း</p>
+      <div className="suggest-row">
+        {samples.map((turn, index) => (
+          <button
+            key={turn.qEn}
+            type="button"
+            className={picked === index ? 'on' : ''}
+            aria-pressed={picked === index}
+            onClick={() => setPicked((current) => (current === index ? null : index))}
+          >
+            <span>{turn.qMy}</span>
+            <small>{turn.qEn}</small>
+          </button>
+        ))}
+      </div>
+      {shown && (
+        <article className="advisor-a"><Bilingual my={shown.aMy} en={shown.aEn} /></article>
+      )}
       {extra.map((turn, index) => (
         <div key={`${turn.qMy}-${index}`}>
           <article className="advisor-q"><Bilingual my={turn.qMy} en={turn.qEn} /></article>

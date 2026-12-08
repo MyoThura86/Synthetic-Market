@@ -172,6 +172,16 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   border: 2px solid var(--ink); border-radius: 16px; padding: 16px; margin: 0 0 12px; background: var(--cream);
 }
 .advisor-a { background: #efe7ff; }
+.suggest-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.suggest-row button {
+  display: grid; gap: 2px; text-align: left;
+  border: 2px solid var(--ink); background: var(--cream); border-radius: 14px;
+  padding: 10px 12px; font-weight: 700;
+}
+.suggest-row button small { color: var(--muted); font-weight: 650; }
+.suggest-row button.on { background: var(--yellow); }
+.suggest-row button.on small { color: var(--ink); }
+.sheet-toggle { display: none; }
 .advisor-ask { display: flex; flex-wrap: wrap; gap: 8px; }
 .advisor-ask input { min-width: 0; flex: 1 1 180px; }
 .advisor-ask .btn { flex: 0 0 auto; }
@@ -348,6 +358,9 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
 .quick > header { background: var(--purple); color: white; padding: 7px 10px; font-weight: 800; font-size: 13px; }
 .quick-body { overflow: auto; padding: 8px 10px 12px; display: grid; gap: 8px; }
 .quick label, .field-label { display: grid; gap: 6px; font-weight: 700; }
+.quick input[type="text"], .quick input[type="number"] {
+  width: 100%; min-height: 44px; font-size: 16px;
+}
 .hint, .muted, .sub, .source-tag, .kicker { color: var(--muted); }
 .segment { display: flex; flex-wrap: wrap; gap: 6px; }
 .segment button {
@@ -477,11 +490,12 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   }
   .studio-main { overflow: auto; }
   .sidebar, .sidebar.is-collapsed {
-    flex-direction: column; align-items: stretch; gap: 8px;
+    flex-direction: column; align-items: stretch; gap: 0;
     min-height: auto; overflow: hidden; border-right: 0;
     border-bottom: 2px solid var(--ink);
-    padding: 8px 10px;
+    padding: 4px 8px;
   }
+  .side-toggle { width: 32px; height: 32px; }
   .sidebar.is-collapsed .side-head { flex-direction: row; }
   .sidebar.is-collapsed .side-nav { display: none; }
   .sidebar:not(.is-collapsed) .side-nav {
@@ -498,7 +512,9 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   .template-wrap { padding: 16px 14px 28px; max-width: 100%; }
   .template-page, .insight-block, .card { min-width: 0; max-width: 100%; }
   .insight-block h3 { overflow-wrap: anywhere; }
-  .template-page h2 { font-size: 28px; }
+  .template-page h2 { font-size: 22px; }
+  .suggest-row { flex-direction: column; }
+  .suggest-row button { width: 100%; }
   .profile-list div, .setting-list div { grid-template-columns: 1fr; gap: 4px; }
   .setting-tabs { width: 100%; }
   .setting-tabs button { flex: 1 1 auto; }
@@ -510,14 +526,66 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   .info-band, .auth-hero { padding-left: 16px; padding-right: 16px; }
   .auth-hero { min-height: 0; }
   .auth-art { width: calc(100% + 32px); min-height: 200px; margin-right: -16px; margin-left: -16px; }
-  .stage-row, .stage-row:has(.feature) { grid-template-columns: 1fr; }
-  .map-stage { height: 58vh; min-height: 280px; }
-  .dash-strip, .dash-top, .top-pills { flex-wrap: wrap; }
-  .dash-top h1, .dash-top p { white-space: normal; }
-  .stats { flex-wrap: wrap; width: 100%; }
-  .stats article { flex: 1 1 140px; }
-  .ticker { flex-wrap: wrap; }
-  .timeline { flex: 1 1 160px; }
+  .studio-main { overflow: hidden; padding: 0; gap: 0; }
+  .dash-strip { display: flex; flex-direction: column; align-items: stretch; padding: 6px 8px; gap: 4px; }
+  .dash-top { flex-wrap: nowrap; gap: 6px; min-width: 0; width: 100%; overflow: hidden; }
+  .dash-top > div:first-child { min-width: 0; }
+  .dash-top h1 { font-size: 15px; }
+  .dash-top p { display: none; }
+  .top-pills { flex-wrap: nowrap; }
+  .run-tabs button, .pill, .lang-toggle button { padding: 3px 8px; font-size: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 4px; }
+  .stats article { box-shadow: none; padding: 3px 6px; min-width: 0; flex-direction: column; align-items: flex-start; gap: 0; }
+  .stats p, .stats strong { white-space: nowrap; }
+  .stats p { font-size: 10px; }
+  .stats strong { font-size: 13px; }
+  .stage-row, .stage-row:has(.feature) {
+    position: relative;
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .map-stage {
+    position: absolute; inset: 0;
+    height: 100%; min-height: 0;
+    border-radius: 0; border-left: 0; border-right: 0;
+    box-shadow: none;
+  }
+  .quick, .quick.feature {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 600;
+    max-height: 46%;
+    height: auto; min-height: 0;
+  }
+  .quick.feature { max-height: 58%; overflow: auto; }
+  .quick:not(.feature):not(.is-open) { max-height: none; }
+  .quick:not(.feature):not(.is-open) .quick-body { display: none; }
+  .quick-title { display: none; }
+  .quick:not(.feature) > header { padding: 0; background: transparent; }
+  .sheet-toggle {
+    display: block; width: 100%;
+    border: 0; background: var(--purple); color: white;
+    padding: 8px 12px; font-weight: 800; text-align: left;
+  }
+  .quick-body { overflow: auto; }
+  .ticker {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+    margin: 0; padding: 4px 8px;
+    border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0;
+    box-shadow: none;
+  }
+  .ticker-play { min-width: 0; padding: 6px 10px; font-size: 13px; }
+  .ticker > .ticker-play:not(:first-child) { display: none; }
+  .speed-set { flex: 0 0 auto; }
+  .speed-set > span { display: none; }
+  .speed-set button {
+    flex: 0 0 auto; min-width: 36px; min-height: 28px;
+    padding: 4px 8px; font-size: 0; line-height: 0;
+  }
+  .speed-set button small { display: inline; font-size: 12px; line-height: 1; color: inherit; }
+  .timeline { flex: 1 1 auto; height: 8px; min-width: 48px; }
+  .timeline-marks { display: none; }
+  .timeline::before, .timeline-fill { top: 0; height: 6px; }
+  .clock { min-width: 0; font-size: 13px; }
   .quick-questions .btn { flex: 1 1 calc(50% - 6px); }
   input, select, textarea { font-size: 16px; }
 }
