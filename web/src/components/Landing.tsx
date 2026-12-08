@@ -31,7 +31,7 @@ export function Landing() {
             အရင်စမ်းသပ်ပါ
           </h1>
           <p className="lede">
-            မန္တလေးရဲ့ တကယ့်လူတွေရဲ့ ဆုံးဖြတ်ချက်တွေအပေါ် အခြေခံပြီး သင့်ဆိုင်စိတ်ကူးကို ရက် ၃၀ စမ်းသပ်ကြည့်ပါ။
+            မန္တလေးက လူတွေ ဘယ်လိုရွေးလဲဆိုတာ ကြည့်ပြီး သင့်ဆိုင်စိတ်ကူးကို ရက် ၃၀ စမ်းကြည့်ပါ။
           </p>
           <form
             className="hero-fields"
@@ -41,7 +41,7 @@ export function Landing() {
             }}
           >
             <label>
-              ပင်တိုင်သောက်စရာ — Signature drink
+              Signature drink
               <span className="hint">၅,၀၀၀ – ၁၀,၀၀၀ ကျပ် · 5,000–10,000 Ks</span>
               <input
                 type="number"
@@ -57,7 +57,6 @@ export function Landing() {
             </label>
             <label>
               မီးစက် / ဆိုလာ
-              <span className="hint">မီးပြတ်ချိန် ဖောက်သည်တွေ လာဖို့ အရေးကြီး</span>
               <select value={power} onChange={(event) => setPower(event.target.value as Power)}>
                 {POWERS.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
@@ -79,9 +78,8 @@ export function Landing() {
             </div>
           </form>
           <div className="trust-strip">
-            <span><b>၆၀</b> ဆေးတက္ကသိုလ်ဝန်းကျင်က နမူနာလူ</span>
-            <span><b>၈</b> ကွင်းဆင်းနမူနာဆိုင်၊ သင့်ဆိုင် မပါသေး</span>
-            <span>ရောင်းအားကို ဒီနေ့စမ်းသပ်မှုကနေပဲ ရေတွက်တယ်</span>
+            <span><b>၆၀</b> ဆေးတက္ကသိုလ်ဝန်းကျင်က လူ</span>
+            <span><b>၈</b> ကွင်းဆင်းဆိုင်။ သင့်ဆိုင် မပါသေးပါ။</span>
           </div>
         </div>
         <img className="hero-art" src="/hero-coffee.png" alt="Coffee shop with a sun, awning, and outdoor seats" />

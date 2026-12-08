@@ -8,7 +8,7 @@ export function Evidence() {
   return (
     <section className="page">
       <h2>{t('ဒီအချက်တွေက အမှန်တကယ် ဟုတ်လို့လား', 'What is real?')}</h2>
-      <p className="sub">{t('ဂဏန်းအတုတွေကို ဒီစာမျက်နှာမှာ မထည့်ပါ။', 'This page does not repeat placeholder numbers.')}</p>
+      <p className="sub">{t('ဒီစာမျက်နှာမှာ အတုဂဏန်း မထည့်ထားပါ။', 'This page does not repeat placeholder numbers.')}</p>
       <div className="evidence-grid">
         <article className="card">
           <h3>{t('အမှန်တကယ်', 'Real')}</h3>
@@ -19,7 +19,7 @@ export function Evidence() {
         <article className="card">
           <h3>{t('နမူနာ', 'Demo')}</h3>
           <p>{t('ဆိုင် ၈ ဆိုင်နဲ့ သင့်ဆိုင်။ လူ ၆၀ ရဲ့ ကိုယ်ရေးအချက်အလက်။', 'The 8 shops and your shop. The 60 profiles.')}</p>
-          <p>{t('၇ ရက်။ ရာသီဥတု၊ မီးပြတ်၊ စာမေးပွဲက နေ့အလိုက် ပြောင်းတယ်။ တိကျမှု ရာခိုင်နှုန်း မတိုင်းရသေးဘူး။', 'Seven days. Weather, the power cut, and exams change by day. Accuracy is not measured, so there is no percentage.')}</p>
+          <p>{t('၇ ရက်။ ရာသီဥတု၊ မီးပြတ်၊ စာမေးပွဲက နေ့အလိုက် ပြောင်းတယ်။ Accuracy ကို မတိုင်းရသေးလို့ ရာခိုင်နှုန်း မပြပါ။', 'Seven days. Weather, the power cut, and exams change by day. Accuracy is not measured, so there is no percentage.')}</p>
         </article>
         <article className="card">
           <h3>{t('နောက်တစ်ဆင့်', 'Next')}</h3>

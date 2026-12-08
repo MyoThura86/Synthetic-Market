@@ -348,13 +348,14 @@ export function shopDecor(id: string) {
   return SHOP_DECOR[id] ?? SHOP_DECOR.yours
 }
 
-export const YOUR_SHOP = { lat: 21.9739, lng: 96.0946 }
+// South of the campus block, on the street. The campus polygon is lat 21.9735–21.9757, lng 96.0927–96.0953.
+export const YOUR_SHOP = { lat: 21.9726, lng: 96.0936 }
 
 export function yourShop(price: number, power: Power, at: { lat: number; lng: number } = YOUR_SHOP): Place {
   return {
     id: 'yours',
     name: 'Your Café',
-    nameMy: 'မင်းရဲ့ဆိုင်',
+    nameMy: 'သင့်ဆိုင်',
     type: 'café',
     lat: at.lat,
     lng: at.lng,

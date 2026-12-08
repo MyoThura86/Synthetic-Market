@@ -1,3 +1,4 @@
+import { jobLabel } from '../demo/people'
 import { CHOICE_LABEL } from '../demo/places'
 import type { Power, SpendKey } from '../demo/types'
 import { useSimulation } from '../state/SimulationContext'
@@ -35,17 +36,17 @@ export function QuickSim() {
           <article className="person-card">
             <div className="drawer-head">
               <h2>{selected.name}</h2>
-              <button type="button" className="btn" onClick={() => selectPerson(null)}>Close</button>
+              <button type="button" className="btn" onClick={() => selectPerson(null)}>{lang === 'my' ? 'ပိတ်မယ်' : 'Close'}</button>
             </div>
-            <p className="muted">{selected.age} · {selected.occupation} · survey profile {selected.sid} · name changed</p>
+            <p className="muted">{selected.age} · {jobLabel(selected.occupation, lang, selected.gender)}{selected.township ? ` · ${selected.township}` : ''}</p>
             <p>{selected.wallet.toLocaleString('en-US')} Ks · {selected.mood}</p>
             <div className="wallet-track"><i style={{ width: `${Math.min(100, Math.round((selected.wallet / 20000) * 100))}%` }} /></div>
             {(selected.brain === 'qwen' || selected.brain === 'saved' || selected.memory) && (
               <p className="muted">{[selected.brain === 'qwen' ? 'Qwen 4B' : selected.brain === 'saved' ? 'Saved answer' : '', selected.memory].filter(Boolean).join(' · ')}</p>
             )}
             <div className="actions">
-              <button type="button" className="btn" onClick={() => { setAskReturn('sim'); setPanel('interview') }}>Ask</button>
-              <button type="button" className={`btn ${follow ? 'yellow' : ''}`} onClick={() => setFollow(!follow)}>Follow</button>
+              <button type="button" className="btn" onClick={() => { setAskReturn('sim'); setPanel('interview') }}>{lang === 'my' ? 'မေးမယ်' : 'Ask'}</button>
+              <button type="button" className={`btn ${follow ? 'yellow' : ''}`} onClick={() => setFollow(!follow)}>{lang === 'my' ? 'လိုက်မယ်' : 'Follow'}</button>
             </div>
             <ul className="bars">
               {(Object.entries(selected.probs ?? {}) as Array<[keyof typeof CHOICE_LABEL, number]>)
@@ -90,7 +91,7 @@ export function QuickSim() {
         ) : (
           <>
             <label>
-              ပင်တိုင်သောက်စရာ — Signature drink
+              Signature drink
               <span className="hint">၅,၀၀၀ – ၁၀,၀၀၀ ကျပ် · 5,000–10,000 Ks</span>
               <strong>{price.toLocaleString('en-US')} Ks</strong>
               <input
@@ -114,9 +115,8 @@ export function QuickSim() {
                 </button>
               ))}
             </div>
-            <p className="hint">မီးပြတ်ချိန် ဖောက်သည်တွေ လာဖို့ အရေးကြီး</p>
             <button type="button" className={`btn block ${placing ? 'yellow' : ''}`} onClick={() => setPlacing(!placing)}>
-              {placing ? 'Click the map' : 'Move your shop'}
+              {placing ? (lang === 'my' ? 'မြေပုံပေါ် နှိပ်ပါ' : 'Click the map') : (lang === 'my' ? 'ဆိုင်နေရာ ရွှေ့မယ်' : 'Move your shop')}
             </button>
             {done && (
               <button type="button" className="btn yellow block" onClick={() => setPanel('results')}>
@@ -137,8 +137,8 @@ export function QuickSim() {
           </>
         )}
         <div className="feed">
-          <p className="field-label">{deciding ?? 'Decisions'}</p>
-          {feed.length === 0 && <p className="hint">People decide at 07:30, 12:30, 15:00, and 18:30.</p>}
+          <p className="field-label">{deciding ?? (lang === 'my' ? 'ဆုံးဖြတ်ချက်' : 'Decisions')}</p>
+          {feed.length === 0 && <p className="hint">{lang === 'my' ? '၇:၃၀၊ ၁၂:၃၀၊ ၃ နာရီ၊ ၆:၃၀ မှာ ရွေးကြတယ်။' : 'People decide at 07:30, 12:30, 15:00, and 18:30.'}</p>}
           <ul>
             {feed.map((line) => (
               <li key={line.id} className={line.yours ? 'yours' : ''}>

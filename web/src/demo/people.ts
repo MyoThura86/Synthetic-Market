@@ -47,10 +47,45 @@ function mulberry32(seed: number) {
   }
 }
 
-// Made-up names. Not the respondents' names.
-const WOMEN = ['Hnin', 'Thida', 'Su', 'Ei', 'May', 'Khin', 'Wai', 'Phyu', 'Yoon', 'Nandar', 'Hla', 'Thin', 'Sandi', 'Myat', 'Cherry', 'Nwe', 'Zin', 'Moe', 'Shwe', 'Aye']
-const MEN = ['Zaw', 'Myint', 'Aung', 'Kyaw', 'Min', 'Tun', 'Naing', 'Htet', 'Soe', 'Win', 'Bo', 'Ye', 'Lin', 'Than', 'Ko Ko', 'Hein', 'Thura', 'Pyae', 'Nyi', 'Wai Yan']
-const NEUTRAL = ['Nay Chi', 'Thet', 'Hsu', 'Yadanar', 'Shin', 'Pan', 'Linn', 'Khant']
+// Made-up names. Not the respondents' names. Full names, the way someone is introduced.
+const WOMEN = [
+  'Hnin Ei', 'Su Myat', 'Thidar Win', 'May Thu', 'Khin Zar Chi', 'Phyu Phyu Win', 'Sandar Oo', 'Myat Noe',
+  'Ei Mon', 'Wai Hnin', 'Yoon Lae', 'Nandar Aye', 'Thinzar Soe', 'Cherry Htet', 'Zin Mar Aye', 'Moe Thida',
+  'Shwe Yi', 'Aye Myat', 'Hla Hnin', 'Nwe Nwe Oo', 'Su Hlaing', 'Hnin Wai', 'Thazin Oo', 'Ei Phyu',
+  'Khin Myo', 'May Myat Noe', 'Phyo Ei', 'Wutt Yi', 'Yamin Htet', 'Theingi Soe', 'Nu Yin', 'Htet Htet Oo',
+  'San Yu', 'Pwint Phyu', 'Nilar Win', 'Kyi Pyar', 'Su Mon', 'Pan Ei', 'Hsu Myat', 'Yadanar Win',
+  'Shin Thant', 'Nay Chi', 'Su Yati', 'Hnin Si', 'Lae Lae Win', 'Myint Myat', 'Khin Thiri', 'Su Wai',
+  'Thuzar', 'Mya Thida', 'Phyu Sin', 'Aye Chan', 'Hnin Pwint', 'Su Yadana', 'Ei Thandar', 'May Zin Oo',
+  'Khin Su', 'Wai Phyo', 'Nwe Zin', 'Thiri Aye',
+]
+const MEN = [
+  'Aung Kyaw', 'Zaw Win Htut', 'Myint Oo', 'Kyaw Zin', 'Min Thu', 'Naing Lin', 'Htet Aung', 'Soe Paing',
+  'Ye Htut', 'Lin Htet', 'Than Zaw', 'Hein Htet', 'Thura Aung', 'Pyae Sone', 'Wai Yan', 'Win Htut',
+  'Aung Min Khant', 'Kyaw Swar', 'Zaw Myo', 'Soe Thiha', 'Min Khant', 'Ye Min', 'Naing Oo', 'Phyo Wai',
+  'Kaung Htet', 'Si Thu', 'Aung Myat', 'Zin Ko', 'Htoo Aung', 'Myo Min', 'Tin Maung', 'Han Htet',
+  'Okkar Win', 'Thiha Aung', 'Sithu', 'Moe Zaw', 'Khant Min', 'Nay Lin', 'Tun Naing', 'Bo Min',
+  'Aung Pyae', 'Kyaw Thet', 'Zaw Htet', 'Ye Naing', 'Soe Min', 'Htet Myat', 'Wai Phyo', 'Min Zaw',
+  'Aung Soe', 'Kyaw Min', 'Thant Zin', 'Paing Soe', 'Hein Min', 'Yan Naing', 'Myat Thu', 'Kyaw Zin Oo',
+  'Soe Hlaing', 'Aung Thura', 'Zaw Lin', 'Min Ye',
+]
+const NEUTRAL = [
+  'Nay Chi Oo', 'Thet Htar', 'Hsu Myat Noe', 'Yadanar', 'Shin Thant', 'Pan Ei', 'Linn Lett', 'Khant Si',
+  'Su Yati', 'Noe Noe Win', 'Thant Ei', 'Myat Hsu', 'Yoon Thiri', 'Pyae Pyae', 'Shine Htet',
+]
+
+export function jobLabel(occupation: string, lang: 'my' | 'en', gender?: Person['gender']) {
+  if (occupation === 'student' && lang === 'my' && gender === 'F') return 'ကျောင်းသူ'
+  const labels: Record<string, [string, string]> = {
+    student: ['ကျောင်းသား', 'student'],
+    office_worker: ['ရုံးဝန်ထမ်း', 'office'],
+    daily_wage: ['နေ့စား', 'daily wage'],
+    shop_owner: ['ဆိုင်ရှင်', 'shop owner'],
+    freelancer: ['လွတ်လပ်', 'freelance'],
+  }
+  const pair = labels[occupation]
+  if (!pair) return occupation.replaceAll('_', ' ')
+  return lang === 'my' ? pair[0] : pair[1]
+}
 
 function groupOf(occupation: string): Person['group'] {
   if (occupation === 'student') return 'student'
@@ -97,25 +132,32 @@ function stratifiedPick(rng: () => number, count: number): SurveyProfile[] {
   return quotas.flatMap((q) => q.list.slice(0, q.take))
 }
 
-function nameFor(rng: () => number, gender: Person['gender'], age: number, used: Set<string>) {
-  const list = gender === 'F' ? WOMEN : gender === 'M' ? MEN : NEUTRAL
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    const given = list[Math.floor(rng() * list.length)]
-    const title = gender === 'F' ? (age >= 30 ? 'Daw' : 'Ma') : gender === 'M' ? (age >= 35 ? 'U' : 'Ko') : ''
-    const name = title ? `${title} ${given}` : given
-    if (!used.has(name)) {
-      used.add(name)
-      return name
-    }
+function titled(gender: Person['gender'], age: number, given: string) {
+  const title = gender === 'F' ? (age >= 30 ? 'Daw' : 'Ma') : gender === 'M' ? (age >= 35 ? 'U' : 'Ko') : ''
+  return title ? `${title} ${given}` : given
+}
+
+function nameQueues(rng: () => number) {
+  return { F: shuffle(rng, WOMEN), M: shuffle(rng, MEN), other: shuffle(rng, NEUTRAL) }
+}
+
+function nameFor(queues: ReturnType<typeof nameQueues>, gender: Person['gender'], age: number, used: Set<string>) {
+  const queue = queues[gender]
+  while (queue.length > 0) {
+    const name = titled(gender, age, queue.shift() ?? '')
+    if (!name || used.has(name)) continue
+    used.add(name)
+    return name
   }
-  const fallback = `${list[0]} ${used.size + 1}`
-  used.add(fallback)
-  return fallback
+  const spare = titled(gender, age, `Guest ${used.size + 1}`)
+  used.add(spare)
+  return spare
 }
 
 export function createPeople(count = AGENT_COUNT): Person[] {
   const rng = mulberry32(2026)
   const used = new Set<string>()
+  const queues = nameQueues(rng)
   const chosen = stratifiedPick(rng, count)
 
   const people = chosen.map((profile, index): Person => {
@@ -125,7 +167,7 @@ export function createPeople(count = AGENT_COUNT): Person[] {
     return {
       id: `p${index + 1}`,
       sid: profile.sid,
-      name: nameFor(rng, gender, profile.age, used),
+      name: nameFor(queues, gender, profile.age, used),
       age: profile.age,
       gender,
       occupation: profile.occupation,
@@ -176,13 +218,14 @@ export function createPeople(count = AGENT_COUNT): Person[] {
     }
   })
 
-  // Story hero: a real female student profile, renamed "Ma Hnin". Her numbers stay her own.
+  // Story hero: a real female student profile, introduced as Ma Hnin Ei. Her numbers stay her own.
   const hero = people.find((person) => person.group === 'student' && person.gender === 'F')
   if (hero) {
     used.delete(hero.name)
-    const clash = people.find((person) => person !== hero && person.name === 'Ma Hnin')
-    if (clash) clash.name = nameFor(rng, clash.gender, clash.age, used)
-    hero.name = 'Ma Hnin'
+    const clash = people.find((person) => person !== hero && person.name === 'Ma Hnin Ei')
+    if (clash) clash.name = nameFor(queues, clash.gender, clash.age, used)
+    hero.name = 'Ma Hnin Ei'
+    used.add(hero.name)
   }
   return people
 }

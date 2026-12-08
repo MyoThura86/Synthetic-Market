@@ -145,7 +145,7 @@ export function reasonFor(person: Person, choice: ChoiceKey, minute: number, you
   if (choice === 'white_coat') return 'အဖြူကုတ်ကော်ဖီကို သွားတယ်။'
   if (choice === 'night_pearls') return 'ညဆိုင်းပုလဲကို သွားတယ်။'
   if (choice === 'anatomy') return 'ခန္ဓာဗေဒနားနေဆိုင်ကို သွားတယ်။'
-  return 'ဒီရွေးချယ်မှုက အမှတ်အများဆုံး။'
+  return 'ဒါကိုပဲ ရွေးလိုက်တယ်။'
 }
 
 /** Typical Ks for each spend level the model answers (level 1 = "under 5,000 Ks", …). */

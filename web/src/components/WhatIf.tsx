@@ -33,8 +33,8 @@ export function WhatIf() {
 
   return (
     <section className="page">
-      <h2>{t('What-if စမ်းသပ်မှု', 'What-if')}</h2>
-      <p className="sub">{t('ဒီနေ့တစ်နေ့လုံးကို ဒီလူတွေနဲ့ ပြန်ရေတွက်တယ်။ Qwen နဲ့ ထပ်မခေါ်ပါ။', 'Replays the whole day from these people. It does not call Qwen again.')}</p>
+      <h2>What-if</h2>
+      <p className="sub">{t('ဒီနေ့တစ်နေ့လုံးကို ဒီလူတွေနဲ့ ပြန်တွက်တယ်။ Qwen ကို ထပ်မခေါ်ပါ။', 'Replays the whole day from these people. It does not call Qwen again.')}</p>
 
       <article className="card">
         <label className="slider-row">
@@ -56,7 +56,7 @@ export function WhatIf() {
           <h3>{t('အရင်', 'Before')}</h3>
           <p>{t('ဈေး', 'Price')} {price.toLocaleString('en-US')} · {power}</p>
           <p><b>{before}</b> {t('ခွက်', 'cups')}</p>
-          <p className="muted">{t('မြေပုံပေါ်က တကယ့်ရေတွက်', 'Counted on the map')}: {cups}</p>
+          <p className="muted">{t('မြေပုံပေါ်က အရေအတွက်', 'Counted on the map')}: {cups}</p>
         </article>
         <article className="scenario active">
           <h3>{t('ပြောင်းပြီး', 'After')}</h3>

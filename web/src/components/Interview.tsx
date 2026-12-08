@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Person } from '../demo/types'
+import { jobLabel } from '../demo/people'
 import { hashUnit } from '../sim/format'
 import { useSimulation } from '../state/SimulationContext'
 
@@ -18,6 +19,7 @@ function whyNot(person: Person, price: number) {
   if (!person.choice) return `${person.name} မဆုံးဖြတ်ရသေးဘူး။`
   if (person.choice === 'cafe_b') return `${person.name} ဒီနေ့ လာခဲ့တယ်။ ${person.reason}`
   const priceText = price.toLocaleString('en-US')
+  const mine = person.gender === 'F' ? 'ကျွန်မအတွက်' : person.gender === 'M' ? 'ကျွန်တော့်အတွက်' : 'ကိုယ့်အတွက်'
   let lines = [
     `${priceText} ကျပ်က နေ့တိုင်းသောက်ဖို့ များတယ်။`,
     'သူငယ်ချင်းတွေ အဲဒီဆိုင်ကို မရွေးလို့ တစ်ယောက်တည်း မသွားချင်ဘူး။',
@@ -111,7 +113,7 @@ function whyNot(person: Person, price: number) {
   }
   if (person.priceSensitivity >= 4) {
     lines = lines.concat([
-      `${priceText} ကျပ်က ကျွန်တော့်အတွက် ဈေးကြီးတယ်။`,
+      `${priceText} ကျပ်က ${mine} ဈေးကြီးတယ်။`,
       'တစ်ပတ် တစ်ခါလောက်ပဲ ဒီဈေးကို တတ်နိုင်တယ်။',
       'လျှော့ဈေး ဒါမှမဟုတ် သေးတဲ့ခွက်ရှိရင် စဉ်းစားမယ်။',
     ])
@@ -128,7 +130,7 @@ function okayAnswer(person: Person, price: number) {
     `${ok} ကျပ်ဝန်းကျင်ဆို နေ့တိုင်းလာနိုင်တယ်။ အခု ${shop} က ${person.priceSensitivity >= 4 ? 'များတယ်' : 'တစ်ခါတစ်လေ ရတယ်'}။`,
     `လက်ဖက်ရည်ဈေးနဲ့ မကွာသေးရင် လာမယ်။ ${ok} ကျပ်လောက်က အဆင်ပြေတယ်။`,
     person.group === 'student'
-      ? `ကျောင်းသားဘတ်ဂျက်နဲ့ ${ok} ကျပ်က အပေါ်ဆုံး။`
+      ? `ကျောင်းသားဆို ${ok} ကျပ်က အမြင့်ဆုံးပဲ။`
       : `လစာထဲက ${ok} ကျပ်လောက်ပဲ သောက်စရာအတွက် ဖယ်ထားတယ်။`,
     `သူငယ်ချင်းနဲ့ဆို ${ok} ကျပ်တောင် နှစ်ခွက်မတတ်ဘူး။ တစ်ခွက်ဈေးကို အဲဒီအောက်ထားပါ။`,
     `ဒီနေ့ ပိုက်ဆံ ${wallet} ကျန်တယ်။ ${ok} ကျပ်ထက် ပိုရင် နောက်နေ့မှ။`,
@@ -187,9 +189,9 @@ export function Interview() {
     <section className="page">
       <button type="button" className="btn" onClick={() => setPanel(askReturn)}>{t('ပြန်မယ်', 'Back')}</button>
       <h2>{t('လူတစ်ယောက်ကို မေးပါ', 'Ask one person')}</h2>
-      <p className="sub">{t('အဖြေက သူ့ဒီနေ့အခြေအနေနဲ့ ဆုံးဖြတ်ချက်ကနေ ဖြည့်ထားတာ။ စကားအသစ် မဖန်တီးပါ။', 'Answers are filled from this person’s day. They are not newly written by a chat model.')}</p>
+      <p className="sub">{t('အဖြေက သူ့ဒီနေ့အခြေအနေကနေပဲ။ စကားအသစ် ထပ်မရေးပါ။', 'Answers are filled from this person’s day. They are not newly written by a chat model.')}</p>
       <div className="people-list">
-        {list.length === 0 && <p className="muted">{t('အရင်နေ့ကို ဖွင့်ပါ။', 'Run the day first.')}</p>}
+        {list.length === 0 && <p className="muted">{t('Simulation ကို အရင်စလိုက်ပါ။', 'Run the day first.')}</p>}
         {list.map((person) => (
           <button
             key={person.id}
@@ -198,7 +200,7 @@ export function Interview() {
             onClick={() => { selectPerson(person.id); setChat([]) }}
           >
             <strong>{person.name}</strong>
-            <span>{person.age} · {person.occupation}</span>
+            <span>{person.age} · {jobLabel(person.occupation, lang, person.gender)}</span>
             <em className={person.choice === 'cafe_b' ? 'loyal' : 'lost'}>{person.choice === 'cafe_b' ? t('လာတယ်', 'Came') : t('မလာဘူး', 'Did not come')}</em>
           </button>
         ))}

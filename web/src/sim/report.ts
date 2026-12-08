@@ -90,13 +90,29 @@ export function weekPlan(people: Person[], price: number, power: Power, cups: nu
   const powerCost = powerKind === 'solar' ? SOLAR : GENERATOR
 
   const decorCost = DECOR_COST[favorite.tier]
-  const capital = decorCost + aircons * AIRCON_UNIT + powerCount * powerCost + RENT_MONTH * 2 + STOCK + WAGES_MONTH
+  const capital = decorCost + aircons * AIRCON_UNIT + powerCount * powerCost + RENT_MONTH * 4 + STOCK + WAGES_MONTH * 2
   const monthlyCups = cups > 0 ? Math.round(cups * (30 / 7)) : 0
   const overhead = RENT_MONTH + WAGES_MONTH + POWER_BILL
   const raw = monthlyCups > 0 ? CUP_COST + overhead / monthlyCups : price
   const priceNext = Math.min(10000, Math.max(5000, Math.ceil(raw / 100) * 100))
   const profit = monthlyCups > 0 ? Math.round(monthlyCups * (priceNext - CUP_COST) - overhead) : 0
   const uncovered = monthlyCups > 0 && CUP_COST + overhead / monthlyCups > 10000
+  const ingredient = CUP_COST * monthlyCups
+  const powerKey = powerKind === 'solar' ? 'solar' : 'generator'
+  const costs: Array<{ key: 'decor' | 'aircon' | 'solar' | 'generator' | 'rent' | 'stock' | 'wages'; my: string; en: string; value: number }> = [
+    { key: 'decor', my: 'အလှဆင်', en: 'Decoration', value: decorCost },
+    { key: 'aircon', my: 'လေအေးစက်', en: 'Air conditioners', value: aircons * AIRCON_UNIT },
+    { key: powerKey, my: powerKind === 'solar' ? 'ဆိုလာ' : 'မီးစက်', en: powerKind === 'solar' ? 'Solar' : 'Generator', value: powerCost },
+    { key: 'rent', my: 'အငှား ၄ လ', en: 'Four months’ rent', value: RENT_MONTH * 4 },
+    { key: 'stock', my: 'ကုန်ပစ္စည်း', en: 'Opening stock', value: STOCK },
+    { key: 'wages', my: 'ပထမ ၂ လ လုပ်အားခ', en: 'First two months of wages', value: WAGES_MONTH * 2 },
+  ]
+  const monthly: Array<{ key: 'rent' | 'wages' | 'power' | 'cups'; my: string; en: string; value: number; detail: string }> = [
+    { key: 'rent', my: 'အငှား', en: 'Rent', value: RENT_MONTH, detail: '' },
+    { key: 'wages', my: 'လုပ်အားခ', en: 'Wages', value: WAGES_MONTH, detail: '' },
+    { key: 'power', my: 'မီးဖိုး', en: 'Power bill', value: POWER_BILL, detail: '' },
+    { key: 'cups', my: 'ပစ္စည်းဖိုး', en: 'Ingredients', value: ingredient, detail: `${monthlyCups} × ${CUP_COST.toLocaleString('en-US')}` },
+  ]
 
   return {
     complaints: topComplaints(people),
@@ -109,14 +125,9 @@ export function weekPlan(people: Person[], price: number, power: Power, cups: nu
     powerKind,
     powerCount,
     capital,
-    costs: [
-      { my: 'အလှဆင်', en: 'Decoration', value: decorCost },
-      { my: 'လေအေးစက်', en: 'Air conditioners', value: aircons * AIRCON_UNIT },
-      { my: powerKind === 'solar' ? 'ဆိုလာ' : 'မီးစက်', en: powerKind === 'solar' ? 'Solar' : 'Generator', value: powerCost },
-      { my: 'အငှား ၂ လ', en: 'Two months’ rent', value: RENT_MONTH * 2 },
-      { my: 'ကုန်ပစ္စည်း', en: 'Opening stock', value: STOCK },
-      { my: 'ပထမလ လုပ်အားခ', en: 'First month of wages', value: WAGES_MONTH },
-    ],
+    costs,
+    monthly,
+    monthlyTotal: overhead + ingredient,
     priceNext,
     profit,
     monthlyCups,

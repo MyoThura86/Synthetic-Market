@@ -4,6 +4,8 @@ import { CHOICE_LABEL, places } from '../demo/places'
 import type { ChoiceKey, Power } from '../demo/types'
 import { weekPlan } from '../sim/report'
 import { useSimulation } from '../state/SimulationContext'
+import { Mark, type MarkName } from './Icons'
+import { MonthCost } from './MonthCost'
 
 const POWER_LABEL: Record<Power, string> = {
   none: 'မရှိ',
@@ -130,17 +132,17 @@ export function ResultsPage() {
   )
 }
 
-function Bars({ rows }: { rows: Array<{ label: string; value: number; text?: string; down?: boolean }> }) {
+function Bars({ rows }: { rows: Array<{ label: string; value: number; text?: string; down?: boolean; icon?: MarkName }> }) {
   const max = Math.max(1, ...rows.map((row) => Math.abs(row.value)))
   if (rows.length === 0 || rows.every((row) => row.value === 0)) {
-    return <p className="muted">ဆုံးဖြတ်ချက် မရှိသေးဘူး။ အပတ်ကို အရင်ပြေးပါ။ · No decisions yet. Run the week first.</p>
+    return <p className="muted">မဆုံးဖြတ်ရသေးဘူး။ Simulation ကို အရင်စလိုက်ပါ။ · No decisions yet. Run the week first.</p>
   }
   return (
     <div className="bars-chart">
       {rows.map((row) => (
         <div key={row.label}>
           <div className="bars-chart-label">
-            <span>{row.label}</span>
+            <span className="with-icon">{row.icon && <Mark name={row.icon} />}{row.label}</span>
             <b>{row.text ?? row.value.toLocaleString('en-US')}</b>
           </div>
           <div className="bar-track">
@@ -173,13 +175,13 @@ export function InsightsPage() {
   return (
     <section className="template-page">
       <h2>Data & insights</h2>
-      <p className="lede">Simulation results from this run. Figures stay at zero until people decide. · ဒီပြေးမှုရဲ့ ရလဒ်။ ဆုံးဖြတ်ချက်မရှိရင် သုည။</p>
+      <p className="lede">Simulation results from this run. Figures stay at zero until people decide. · ဒီ simulation ရဲ့ ရလဒ်။ လူတွေ မဆုံးဖြတ်ရသေးရင် သုညပဲ။</p>
       <article className="insight-block card">
-        <h3>ဘယ်ကို သွားလဲ · Where they went</h3>
+        <h3 className="with-icon"><Mark name="went" size={18} />ဘယ်ကို သွားလဲ · Where they went</h3>
         <Bars rows={went} />
       </article>
       <article className="insight-block card">
-        <h3>ဝယ်လိုအား · Demand</h3>
+        <h3 className="with-icon"><Mark name="demand" size={18} />ဝယ်လိုအား · Demand</h3>
         <Bars rows={[
           { label: 'ဆုံးဖြတ်ချက် · Decisions', value: decided },
           { label: 'ခွက် · Cups', value: cups },
@@ -187,28 +189,32 @@ export function InsightsPage() {
         ]} />
       </article>
       <article className="insight-block card">
-        <h3>ဝင်ငွေ · Revenue</h3>
+        <h3 className="with-icon"><Mark name="revenue" size={18} />ဝင်ငွေ · Revenue</h3>
         <Bars rows={[
           { label: 'ဝင်ငွေ · Revenue', value: revenue, text: `${revenue.toLocaleString('en-US')} Ks` },
-          { label: 'ပင်တိုင်သောက်စရာ · Signature drink', value: price, text: `${price.toLocaleString('en-US')} Ks` },
-          { label: 'အကြံပြုဈေး · Suggested price', value: plan.priceNext, text: `${plan.priceNext.toLocaleString('en-US')} Ks` },
+          { label: 'Signature drink', value: price, text: `${price.toLocaleString('en-US')} Ks` },
+          { label: 'သင့်တော်မယ့်ဈေး · Suggested price', value: plan.priceNext, text: `${plan.priceNext.toLocaleString('en-US')} Ks` },
         ]} />
       </article>
       <article className="insight-block card">
-        <h3>ကုန်ကျစရိတ် · Cost</h3>
-        <Bars rows={plan.costs.map((item) => ({ label: `${item.my} · ${item.en}`, value: item.value, text: `${item.value.toLocaleString('en-US')} Ks` }))} />
+        <h3 className="with-icon"><Mark name="capital" size={18} />အရင်းအနှီး · Opening capital</h3>
+        <Bars rows={plan.costs.map((item) => ({ icon: item.key, label: `${item.my} · ${item.en}`, value: item.value, text: `${item.value.toLocaleString('en-US')} Ks` }))} />
       </article>
       <article className="insight-block card">
-        <h3>အမြတ် · Profit</h3>
+        <h3 className="with-icon"><Mark name="total" size={18} />လစဉ်စရိတ် · Monthly cost</h3>
+        <MonthCost plan={plan} />
+      </article>
+      <article className="insight-block card">
+        <h3 className="with-icon"><Mark name={plan.profit < 0 ? 'loss' : 'profit'} size={18} />အမြတ် · Profit</h3>
         <Bars rows={[{
-          label: 'တစ်လ ခန့်မှန်းအမြတ် · Estimated month',
+          label: 'တစ်လ အမြတ်ခန့် · Estimated month',
           value: plan.profit,
           text: `${plan.profit.toLocaleString('en-US')} Ks`,
           down: plan.profit < 0,
         }]} />
       </article>
       <article className="insight-block card">
-        <h3>တိုင်ကြားချက် · Complaints</h3>
+        <h3 className="with-icon"><Mark name="complaints" size={18} />တိုင်ကြားချက် · Complaints</h3>
         <Bars rows={plan.complaints.map((item) => ({ label: item.my, value: item.n, text: String(item.n) }))} />
       </article>
       <dl className="profile-list">
