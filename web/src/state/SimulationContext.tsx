@@ -42,6 +42,8 @@ interface SimulationContextValue {
   cups: number
   revenue: number
   done: boolean
+  limit: number
+  monthDone: boolean
   lang: 'my' | 'en'
   screen: ScreenName
   panel: PanelName
@@ -57,6 +59,7 @@ interface SimulationContextValue {
   setAskReturn: (panel: PanelName) => void
   setLang: (lang: 'my' | 'en') => void
   startDay: () => void
+  continueWeek: () => void
   begin: (kind: RunKind) => void
   togglePlay: () => void
   setSpeed: (speed: 1 | 5 | 20) => void
@@ -70,7 +73,8 @@ interface SimulationContextValue {
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null)
-const DAYS = 7
+const WEEK = 7
+const MONTH = 28
 
 export function SimulationProvider({ children }: { children: ReactNode }) {
   const peopleRef = useRef<Person[]>(createPeople())
@@ -86,6 +90,8 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const running = useRef(false)
   const minuteRef = useRef(6 * 60)
   const dayRef = useRef(1)
+  const limitRef = useRef(WEEK)
+  const [limit, setLimit] = useState(WEEK)
 
   const [motion, setMotion] = useState(0)
   const [minute, setMinute] = useState(6 * 60)
@@ -179,7 +185,14 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     const id = window.setInterval(() => {
       setMinute((current) => {
         const today = dayRef.current
-        if (today >= DAYS && current >= 22 * 60) return current
+        const stop = limitRef.current
+        if (today > stop) {
+          dayRef.current = stop
+          setDay(stop)
+          setPlaying(false)
+          return 22 * 60
+        }
+        if (today >= stop && current >= 22 * 60) return current
         const step = Math.min(22 * 60, current + speedRef.current)
         for (const slot of SLOTS) {
           const key = `${today}:${slot}`
@@ -188,13 +201,15 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
             queue.current.push({ day: today, slot })
           }
         }
-        if (step >= 22 * 60 && today >= DAYS) {
+        if (step >= 22 * 60 && today >= stop) {
           minuteRef.current = 22 * 60
+          dayRef.current = stop
+          setDay(stop)
           setPlaying(false)
           return 22 * 60
         }
         if (step >= 22 * 60) {
-          const nextDay = today + 1
+          const nextDay = Math.min(stop, today + 1)
           dayRef.current = nextDay
           setDay(nextDay)
           for (const person of peopleRef.current) {
@@ -319,7 +334,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     setDeciding(null)
     const nextSlot = SLOTS.find((item) => item > slot)
     const nextDay = nextSlot ? dayNum : dayNum + 1
-    const next = nextSlot ?? (dayNum < DAYS ? SLOTS[0] : undefined)
+    const next = nextSlot ?? (dayNum < limitRef.current ? SLOTS[0] : undefined)
     if (next) {
       const morning = !nextSlot
       const nextItems = peopleRef.current.map((person) => {
@@ -361,7 +376,9 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       selectedId,
       cups,
       revenue,
-      done: day >= DAYS && minute >= 22 * 60,
+      done: day >= limit && minute >= 22 * 60,
+      limit,
+      monthDone: limit >= MONTH && day >= MONTH && minute >= 22 * 60,
       day,
       lang,
       screen,
@@ -377,6 +394,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       setAskReturn,
       setLang,
       startDay: () => reset(runRef.current),
+      continueWeek: () => extendWeek(),
       begin: (kind) => reset(kind),
       togglePlay: () => setPlaying((on) => !on),
       setSpeed: (next) => {
@@ -397,6 +415,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         shopRef.current = next
         setShopState(next)
         setPlacing(false)
+        reset(runRef.current)
       },
       setPlacing,
       setFollow,
@@ -406,8 +425,35 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
         if (!id) setFollow(false)
       },
     }),
-    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, revenue, screen, panel, lang, run, shop, placing, follow, highlight, motion, day, askReturn],
+    [minute, playing, speed, price, power, status, deciding, feed, selectedId, cups, revenue, screen, panel, lang, run, shop, placing, follow, highlight, motion, day, limit, askReturn],
   )
+
+  function extendWeek() {
+    const next = Math.min(MONTH, limitRef.current + WEEK)
+    if (next <= limitRef.current) return
+    limitRef.current = next
+    setLimit(next)
+    if (minuteRef.current >= 22 * 60) {
+      const nextDay = Math.min(MONTH, dayRef.current + 1)
+      dayRef.current = nextDay
+      setDay(nextDay)
+      minuteRef.current = 6 * 60
+      setMinute(6 * 60)
+      for (const person of peopleRef.current) {
+        person.visits += person.pendingCups
+        person.spentYours += person.pendingSpend
+        person.pendingCups = 0
+        person.pendingSpend = 0
+        person.lat = person.home.lat
+        person.lng = person.home.lng
+        person.state = 'home'
+        person.path = []
+        person.pathT = 1
+      }
+    }
+    setPlaying(true)
+    setPanel('sim')
+  }
 
   function reset(kind: RunKind) {
     runRef.current = kind
@@ -419,8 +465,10 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     running.current = false
     minuteRef.current = 6 * 60
     dayRef.current = 1
+    limitRef.current = WEEK
     setMinute(6 * 60)
     setDay(1)
+    setLimit(WEEK)
     setFeed([])
     setSelectedId(null)
     setFollow(false)

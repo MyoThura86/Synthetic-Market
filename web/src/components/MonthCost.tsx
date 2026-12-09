@@ -7,8 +7,8 @@ export function MonthCost({ plan }: { plan: Plan }) {
   return (
     <>
       <p className="bi cost-note">
-        <span>တိုင်းထားတဲ့ ဘေလ် မဟုတ်ပါ။ ဆိုင်ငယ်တစ်ဆိုင်လို့ ခန့်မှန်းထားတဲ့ ဂဏန်းပါ။ တစ်လခွက် = ဒီတစ်ပတ်ခွက် × ၃၀/၇။</span>
-        <span>Not a measured bill. Planning assumptions for a small shop. Monthly cups = this week’s cups × 30/7.</span>
+        <span>ဒါဟာ တကယ့်တိုင်းတာထားတဲ့ ကိန်းဂဏန်း မဟုတ်ပါဘူး။ ဆိုင်ငယ်လေးတစ်ဆိုင်အတွက် ခန့်မှန်းထားတဲ့ ပမာဏပါ။ တစ်လစာ တွက်ချက်ပုံက - ဒီတစ်ပတ်စာ အရေအတွက်ကို (၃၀/၇) နဲ့ မြှောက်ထားတာပါ။</span>
+        <span>Not a measured figure. An estimate for a small shop. A month is this week’s count multiplied by 30/7.</span>
       </p>
       <ul className="cost-lines">
         {plan.monthly.map((item) => (

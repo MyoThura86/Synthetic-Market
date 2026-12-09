@@ -26,7 +26,7 @@ function prettyQuestions(raw: string) {
 }
 
 export function QuickSim() {
-  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, startDay, selectedId, people, selectPerson, setPanel, setAskReturn, setFollow, follow, setPlacing, placing, lang } = useSimulation()
+  const { price, power, setPrice, setPower, feed, deciding, togglePlay, playing, done, monthDone, continueWeek, startDay, selectedId, people, selectPerson, setPanel, setAskReturn, setFollow, follow, setPlacing, placing, lang } = useSimulation()
   const selected = people.find((person) => person.id === selectedId) ?? null
   const [priceText, setPriceText] = useState(String(price))
   const [priceFocused, setPriceFocused] = useState(false)
@@ -113,7 +113,7 @@ export function QuickSim() {
           </article>
         ) : (
           <>
-            <label>
+            <label className="price-field">
               Signature drink
               <span className="hint">၅,၀၀၀ – ၂၀,၀၀၀ ကျပ် · 5,000–20,000 Ks</span>
               <strong>{price.toLocaleString('en-US')} Ks</strong>
@@ -155,6 +155,11 @@ export function QuickSim() {
             {done && (
               <button type="button" className="btn yellow block" onClick={() => setPanel('results')}>
                 {lang === 'my' ? 'အစီရင်ခံစာ ထုတ်မယ်' : 'Generate report'}
+              </button>
+            )}
+            {done && !monthDone && (
+              <button type="button" className="btn block" onClick={continueWeek}>
+                {lang === 'my' ? 'နောက်အပတ် ဆက်မယ်' : 'Run the next week'}
               </button>
             )}
             <button

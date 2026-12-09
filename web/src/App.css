@@ -390,6 +390,8 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   box-shadow: 2px 2px 0 var(--ink); padding: 8px 10px;
 }
 .ticker-play { min-width: 96px; padding: 10px 16px; font-size: 16px; }
+.ticker-more { display: flex; gap: 6px; }
+.ticker-more .btn { padding: 8px 12px; }
 .speed-set {
   display: flex; align-items: center; gap: 2px; padding: 3px;
   border: 2px solid var(--ink); border-radius: 999px; background: var(--paper);
@@ -527,6 +529,8 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   .auth-hero { min-height: 0; }
   .auth-art { width: calc(100% + 32px); min-height: 200px; margin-right: -16px; margin-left: -16px; }
   .studio-main { overflow: hidden; padding: 0; gap: 0; }
+  .studio-main > * { min-width: 0; max-width: 100%; }
+  .actions .btn { white-space: normal; }
   .dash-strip { display: flex; flex-direction: column; align-items: stretch; padding: 6px 8px; gap: 4px; }
   .dash-top { flex-wrap: nowrap; gap: 6px; min-width: 0; width: 100%; overflow: hidden; }
   .dash-top > div:first-child { min-width: 0; }
@@ -545,6 +549,8 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
     min-height: 0;
     overflow: hidden;
   }
+  .stage-row:has(.quick.feature) { overflow: auto; }
+  .stage-row:has(.quick.feature) .map-stage { display: none; }
   .map-stage {
     position: absolute; inset: 0;
     height: 100%; min-height: 0;
@@ -556,9 +562,23 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
     max-height: 46%;
     height: auto; min-height: 0;
   }
-  .quick.feature { max-height: 58%; overflow: auto; }
+  .quick.feature {
+    position: static; left: auto; right: auto; bottom: auto;
+    max-height: none; width: 100%; height: auto; overflow: visible;
+    border-radius: 0; box-shadow: none;
+  }
+  .quick.feature .quick-body { overflow: visible; padding: 10px 12px 28px; }
+  .page h2, .quick.feature h2 { font-size: 20px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions .btn { flex: 1 1 140px; }
+  .decor-row, .bi, .card { overflow-wrap: anywhere; }
+  .ticker { flex-wrap: wrap; }
+  .ticker-more { flex: 1 1 100%; }
+  .ticker-more .btn { flex: 1; min-height: 40px; }
   .quick:not(.feature):not(.is-open) { max-height: none; }
-  .quick:not(.feature):not(.is-open) .quick-body { display: none; }
+  .quick:not(.feature):not(.is-open) .quick-body > :not(.price-field) { display: none; }
+  .quick:not(.is-open) .price-field { display: grid; }
   .quick-title { display: none; }
   .quick:not(.feature) > header { padding: 0; background: transparent; }
   .sheet-toggle {

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { PRICE_MAX, PRICE_MIN, type Power } from '../demo/types'
 import { Logo } from './Logo'
 import { useSimulation } from '../state/SimulationContext'
@@ -10,6 +11,13 @@ const POWERS: { value: Power; label: string }[] = [
 
 export function Landing() {
   const { price, setPrice, power, setPower, startDay } = useSimulation()
+  const [priceText, setPriceText] = useState(String(price))
+
+  function commitPrice(raw: string) {
+    const next = Number(raw)
+    if (Number.isFinite(next) && raw.trim() !== '') setPrice(next)
+    else setPriceText(String(price))
+  }
 
   return (
     <div className="landing">
@@ -31,12 +39,13 @@ export function Landing() {
             အရင်စမ်းသပ်ပါ
           </h1>
           <p className="lede">
-            မန္တလေးက လူတွေ ဘယ်လိုရွေးလဲဆိုတာ ကြည့်ပြီး သင့်ဆိုင်စိတ်ကူးကို ရက် ၃၀ စမ်းကြည့်ပါ။
+            သင့်စိတ်ကူးကို ရက်သုံးဆယ်စမ်းကြည့်ပါ
           </p>
           <form
             className="hero-fields"
             onSubmit={(event) => {
               event.preventDefault()
+              commitPrice(priceText)
               startDay()
             }}
           >
@@ -44,15 +53,22 @@ export function Landing() {
               Signature drink
               <span className="hint">၅,၀၀၀ – ၂၀,၀၀၀ ကျပ် · 5,000–20,000 Ks</span>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                enterKeyHint="done"
+                autoComplete="off"
                 min={PRICE_MIN}
                 max={PRICE_MAX}
-                step={100}
-                value={price}
+                value={priceText}
+                aria-label="Signature drink"
                 onChange={(event) => {
-                  const next = Number(event.target.value)
-                  if (Number.isFinite(next)) setPrice(next)
+                  const raw = event.target.value.replace(/[^\d]/g, '')
+                  setPriceText(raw)
+                  const next = Number(raw)
+                  if (raw.length >= 4 && next >= PRICE_MIN && next <= PRICE_MAX) setPrice(next)
+                  else if (next > PRICE_MAX) setPrice(PRICE_MAX)
                 }}
+                onBlur={(event) => commitPrice(event.target.value)}
               />
             </label>
             <label>
@@ -68,8 +84,7 @@ export function Landing() {
             </div>
           </form>
           <div className="trust-strip">
-            <span><b>၆၀</b> ဆေးတက္ကသိုလ်ဝန်းကျင်က လူ</span>
-            <span><b>၈</b> ကွင်းဆင်းဆိုင်။ သင့်ဆိုင် မပါသေးပါ။</span>
+            <span>ဆေးတက္ကသိုလ်ဝန်းကျင်က ၁၄ ဆိုင်ကိုကွင်းဆင်းလေ့လာထားပါသည်။ လက်ရှိတွင်သင့်ဆိုင်မပါသေးပါ။</span>
           </div>
         </div>
         <img className="hero-art" src="/hero-coffee.png" alt="Coffee shop with a sun, awning, and outdoor seats" />

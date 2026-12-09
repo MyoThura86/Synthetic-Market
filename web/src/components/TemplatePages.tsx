@@ -15,8 +15,8 @@ const POWER_LABEL: Record<Power, string> = {
 
 type DemoTurn = { qMy: string; qEn: string; aMy: string; aEn: string }
 
-function demoTurns(price: number, power: Power, cups: number, people: ReturnType<typeof useSimulation>['people']): DemoTurn[] {
-  const plan = weekPlan(people, price, power, cups)
+function demoTurns(price: number, power: Power, cups: number, people: ReturnType<typeof useSimulation>['people'], days: number): DemoTurn[] {
+  const plan = weekPlan(people, price, power, cups, days)
   const money = (value: number) => value.toLocaleString('en-US')
   const powerMy = power === 'none' ? 'မီးအရန် မရှိ' : POWER_LABEL[power]
   const powerEn = power === 'none' ? 'no backup power' : power
@@ -31,16 +31,16 @@ function demoTurns(price: number, power: Power, cups: number, people: ReturnType
     ? `၅,၀၀၀ ကနေ ၂၀,၀၀၀ ကျပ်ကြားထားပါ။ အခု ${money(price)} ကျပ်။ ခွက်မရသေးလို့ ဈေးအသစ် မပြောနိုင်သေးပါ။`
     : plan.uncovered
       ? `တစ်လ ခွက် ${plan.monthlyCups} ဆိုရင် ၂၀,၀၀၀ ကျပ်တောင် လစဉ်စရိတ် မကာမိသေးဘူး။ ဈေးကို ၂၀,၀၀၀ ထားပါ။`
-      : plan.priceNext === price
-        ? `အခု ${money(price)} ကျပ်က ဒီအရင်းနဲ့ အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`
-        : `အခု ${money(price)} ကျပ်ကနေ ${money(plan.priceNext)} ကျပ်လောက် ပြောင်းကြည့်ပါ။`
+      : price >= plan.priceNext
+        ? `အခု ${money(price)} ကျပ်က ၅,၀၀၀–၂၀,၀၀၀ ထဲမှာရှိပြီး အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`
+        : `အခု ${money(price)} ကျပ်ကနေ ${money(plan.priceNext)} ကျပ်လောက် တင်ကြည့်ပါ။`
   const priceEn = cups === 0
     ? `Keep it between ${money(PRICE_MIN)} and ${money(PRICE_MAX)} Ks. It is ${money(price)} Ks now. No cups yet, so there is no new price.`
     : plan.uncovered
       ? `At ${plan.monthlyCups} cups a month, even ${money(PRICE_MAX)} Ks does not cover the monthly cost. Set the price to ${money(PRICE_MAX)} Ks.`
-      : plan.priceNext === price
-        ? `${money(price)} Ks already fits this capital and makes a profit. Keep it.`
-        : `Try moving it from ${money(price)} Ks to about ${money(plan.priceNext)} Ks.`
+      : price >= plan.priceNext
+        ? `${money(price)} Ks is inside 5,000–20,000 and already makes a profit. Keep it.`
+        : `Try raising it from ${money(price)} Ks to about ${money(plan.priceNext)} Ks.`
 
   return [
     {
@@ -70,7 +70,7 @@ function demoTurns(price: number, power: Power, cups: number, people: ReturnType
     {
       qMy: 'ဆိုင်ဖွင့်ဖို့ အရင်း ဘယ်လောက်လိုလဲ?',
       qEn: 'How much capital does opening need?',
-      aMy: `အရင်းအနှီး ${money(plan.capital)} ကျပ်ခန့်။ အလှဆင်၊ လေအေးစက် ${plan.aircons} လုံး၊ ${plan.powerKind === 'solar' ? 'ဆိုလာ' : 'မီးစက်'} တစ်ခု၊ အငှား ၄ လ၊ ကုန်ပစ္စည်း၊ ပထမ ၂ လ လုပ်အားခ ပါဝင်တယ်။ လစဉ်စရိတ်က သီးသန့်ပါ။ ဒါက ခန့်မှန်းချက်ပါ၊ တိုင်းထားတဲ့ ဘေလ် မဟုတ်ပါ။`,
+      aMy: `အရင်းအနှီး ${money(plan.capital)} ကျပ်ခန့်။ အလှဆင်၊ လေအေးစက် ${plan.aircons} လုံး၊ ${plan.powerKind === 'solar' ? 'ဆိုလာ' : 'မီးစက်'} တစ်ခု၊ အငှား ၄ လ၊ ကုန်ပစ္စည်း၊ ပထမ ၂ လ လုပ်အားခ ပါဝင်တယ်။ လစဉ်စရိတ်က သီးသန့်ပါ။ ဒါဟာ တကယ့်တိုင်းတာထားတဲ့ ကိန်းဂဏန်း မဟုတ်ပါဘူး။`,
       aEn: `About ${money(plan.capital)} Ks. That covers decoration, ${plan.aircons} air conditioner${plan.aircons === 1 ? '' : 's'}, one ${plan.powerKind === 'solar' ? 'solar set' : 'generator'}, four months’ rent, stock, and two months of wages. The monthly cost is separate. This is a planning estimate, not a measured bill.`,
     },
   ]
@@ -124,8 +124,8 @@ function Bilingual({ my, en }: { my: string; en: string }) {
 }
 
 export function AdvisorPage() {
-  const { price, power, cups, people } = useSimulation()
-  const samples = demoTurns(price, power, cups, people)
+  const { price, power, cups, people, day } = useSimulation()
+  const samples = demoTurns(price, power, cups, people, day)
   const [draft, setDraft] = useState('')
   const [picked, setPicked] = useState<number | null>(null)
   const [extra, setExtra] = useState<DemoTurn[]>([])
@@ -180,7 +180,8 @@ export function AdvisorPage() {
 }
 
 export function ResultsPage() {
-  const { cups, revenue, price, people } = useSimulation()
+  const { cups, revenue, price, power, people, done, day } = useSimulation()
+  const plan = weekPlan(people, price, power, cups, day)
   const decided = people.filter((person) => person.probs).length
   const yours = people.filter((person) => person.choice === 'cafe_b').length
   const tabs = ['Demand', 'Revenue', 'Cost', 'Profit'] as const
@@ -215,7 +216,16 @@ export function ResultsPage() {
           <article><span>Cups</span><strong>{cups}</strong></article>
         </div>
       )}
-      {tab === 'Cost' && <p className="lede">This demo does not record rent, wages, or stock, so there is no cost figure.</p>}
+      {tab === 'Cost' && (done ? (
+        <div className="result-stats">
+          {plan.costs.map((item) => (
+            <article key={item.key}><span>{item.en}</span><strong>{item.value.toLocaleString('en-US')} Ks</strong></article>
+          ))}
+          <article><span>Opening capital</span><strong>{plan.capital.toLocaleString('en-US')} Ks</strong></article>
+        </div>
+      ) : (
+        <p className="lede">Opening capital is added after the 7-day simulation finishes.</p>
+      ))}
       {tab === 'Profit' && <p className="lede">Profit needs those costs. This run only knows the money spent at your shop.</p>}
     </section>
   )
@@ -244,8 +254,8 @@ function Bars({ rows }: { rows: Array<{ label: string; value: number; text?: str
 }
 
 export function InsightsPage() {
-  const { price, power, cups, revenue, people } = useSimulation()
-  const plan = weekPlan(people, price, power, cups)
+  const { price, power, cups, revenue, people, done, day } = useSimulation()
+  const plan = weekPlan(people, price, power, cups, day)
   const decided = people.filter((person) => person.choice).length
   const yours = people.reduce((sum, person) => sum + (person.picks?.cafe_b ?? 0), 0)
   const tally = new Map<ChoiceKey, number>()
@@ -285,10 +295,15 @@ export function InsightsPage() {
           { label: 'သင့်တော်မယ့်ဈေး · Suggested price', value: plan.priceNext, text: `${plan.priceNext.toLocaleString('en-US')} Ks` },
         ]} />
       </article>
-      <article className="insight-block card">
-        <h3 className="with-icon"><Mark name="capital" size={18} />အရင်းအနှီး · Opening capital</h3>
-        <Bars rows={plan.costs.map((item) => ({ icon: item.key, label: `${item.my} · ${item.en}`, value: item.value, text: `${item.value.toLocaleString('en-US')} Ks` }))} />
-      </article>
+      {done && (
+        <article className="insight-block card">
+          <h3 className="with-icon"><Mark name="capital" size={18} />အရင်းအနှီး · Opening capital</h3>
+          <Bars rows={[
+            ...plan.costs.map((item) => ({ icon: item.key, label: `${item.my} · ${item.en}`, value: item.value, text: `${item.value.toLocaleString('en-US')} Ks` })),
+            { icon: 'capital' as const, label: 'စုစုပေါင်း · Opening capital', value: plan.capital, text: `${plan.capital.toLocaleString('en-US')} Ks` },
+          ]} />
+        </article>
+      )}
       <article className="insight-block card">
         <h3 className="with-icon"><Mark name="total" size={18} />လစဉ်စရိတ် · Monthly cost</h3>
         <MonthCost plan={plan} />
@@ -310,7 +325,7 @@ export function InsightsPage() {
         <div><dt>People</dt><dd>{AGENT_COUNT} demo profiles around the University of Medicine</dd></div>
         <div><dt>Shops</dt><dd>{shops} field shops, plus yours</dd></div>
         <div><dt>Power</dt><dd>{POWER_LABEL[power]}</dd></div>
-        <div><dt>Scenario</dt><dd>Seven days, 21–27. Weather, the evening cut, and who has exams change by day. No accuracy figure.</dd></div>
+        <div><dt>Scenario</dt><dd>Seven days, day 1 to day 7. Weather, the evening cut, and who has exams change by day. No accuracy figure.</dd></div>
       </dl>
     </section>
   )

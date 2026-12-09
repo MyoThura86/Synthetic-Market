@@ -10,7 +10,7 @@ function Bi({ my, en }: { my: string; en: string }) {
 }
 
 export function Results() {
-  const { lang, people, cups, revenue, price, power, setPanel, setAskReturn, status, highlight, setHighlight, run, done, day } = useSimulation()
+  const { lang, people, cups, revenue, price, power, setPanel, setAskReturn, status, highlight, setHighlight, run, done, day, limit, monthDone, continueWeek } = useSimulation()
   const t = (my: string, en: string) => (lang === 'my' ? my : en)
   const decided = people.filter((person) => person.choice)
   const lost = decided.filter((person) => person.choice !== 'cafe_b')
@@ -28,16 +28,16 @@ export function Results() {
     : tone === 'warn'
       ? t('နည်းနည်းစိုးရိမ်ရတယ်။ ပြင်လို့ရပါသေးတယ်။', 'Risky, and it can be fixed')
       : t('ဒီနေ့ မစသေးဘူး', 'The day has not started')
-  const plan = weekPlan(people, price, power, cups)
+  const plan = weekPlan(people, price, power, cups, day)
   const powerMy = plan.powerKind === 'solar' ? 'ဆိုလာ' : 'မီးစက်'
   const powerEn = plan.powerKind === 'solar' ? 'solar' : 'generator'
   const priceLine = cups === 0
     ? { my: 'ခွက်မရှိသေးလို့ ဈေးမပြင်ရသေးပါ။ Simulation ကို အရင်စလိုက်ပါ။', en: 'No cups yet, so there is no price change. Run the week first.' }
     : plan.uncovered
       ? { my: `တစ်လ ခွက် ${plan.monthlyCups} ဆိုရင် ၂၀,၀၀၀ ကျပ်တောင် လစဉ်စရိတ် မကာမိသေးဘူး။ ဈေးကို ၂၀,၀၀၀ ထားပါ။ ခွက်ပိုရမှ အရင်းပြန်ရမယ်။`, en: `At ${plan.monthlyCups} cups a month, even ${PRICE_MAX.toLocaleString('en-US')} Ks does not cover the monthly costs. Set the price to ${PRICE_MAX.toLocaleString('en-US')} Ks. The capital comes back only after there are more cups.` }
-      : plan.priceNext === price
-        ? { my: `Signature drink ${price.toLocaleString('en-US')} ကျပ်က ဒီအရင်းနဲ့ အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`, en: `The signature drink at ${price.toLocaleString('en-US')} Ks already fits this capital and makes a profit. Keep it.` }
-        : { my: `Signature drink ကို ${price.toLocaleString('en-US')} ကနေ ${plan.priceNext.toLocaleString('en-US')} ကျပ် ပြောင်းပါ။ ဒီအရင်းထဲဝင်ပြီး အမြတ်ရနိုင်တယ်။`, en: `Change the signature drink from ${price.toLocaleString('en-US')} to ${plan.priceNext.toLocaleString('en-US')} Ks so it fits this capital and can make a profit.` }
+      : price >= plan.priceNext
+        ? { my: `Signature drink ${price.toLocaleString('en-US')} ကျပ်က ၅,၀၀၀–၂၀,၀၀၀ ထဲမှာရှိပြီး အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`, en: `The signature drink at ${price.toLocaleString('en-US')} Ks is inside 5,000–20,000 and already makes a profit. Keep it.` }
+        : { my: `Signature drink ကို ${price.toLocaleString('en-US')} ကနေ ${plan.priceNext.toLocaleString('en-US')} ကျပ် တင်ပါ။ အမြတ်ရဖို့ ဒီဈေးလိုတယ်။`, en: `Raise the signature drink from ${price.toLocaleString('en-US')} to ${plan.priceNext.toLocaleString('en-US')} Ks. That price is what this week needs to make a profit.` }
 
   return (
     <>
@@ -53,7 +53,7 @@ export function Results() {
       </div>
 
       <div className="stat-grid">
-        <article className="stat"><p>{done ? t('၇ ရက် ခွက်', 'Cups in 7 days') : t('ခွက်', 'Cups')}</p><strong>{cups}</strong></article>
+        <article className="stat"><p>{done ? t(`${day} ရက် ခွက်`, `Cups in ${day} days`) : t('ခွက်', 'Cups')}</p><strong>{cups}</strong></article>
         <article className="stat"><p>{t('ဝင်ငွေ', 'Revenue')}</p><strong>{revenue.toLocaleString('en-US')} {t('ကျပ်', 'Ks')}</strong></article>
         <article className="stat"><p>{t('လာသူ / ဆုံးဖြတ်သူ', 'Came / decided')}</p><strong>{cups} / {decided.length}</strong></article>
         <article className="stat"><p>Brain</p><strong>{status.mode === 'qwen' ? 'Qwen' : t('အမြန်', 'Fast')}</strong></article>
@@ -107,12 +107,21 @@ export function Results() {
         <MonthCost plan={plan} />
       </article>
 
+      {done && (
+        <article className="card">
+          <h3 className="with-icon"><Mark name="capital" size={18} />အရင်းအနှီး · Opening capital</h3>
+          {plan.costs.map((item) => (
+            <Bi key={item.key} my={`${item.my} — ${item.value.toLocaleString('en-US')} ကျပ်`} en={`${item.en} — ${item.value.toLocaleString('en-US')} Ks`} />
+          ))}
+          <Bi
+            my={`စုစုပေါင်း အရင်းအနှီး ${plan.capital.toLocaleString('en-US')} ကျပ်။ ဒီတစ်ပတ် simulation ပြီးမှ ခန့်မှန်းထားတာ။`}
+            en={`Opening capital ${plan.capital.toLocaleString('en-US')} Ks. Counted after this week’s simulation.`}
+          />
+        </article>
+      )}
+
       <article className="card">
-        <h3 className="with-icon"><Mark name="capital" size={18} />အရင်းအနှီးနဲ့ ဈေး · Capital and price</h3>
-        <Bi
-          my={`အရင်းအနှီး ${plan.capital.toLocaleString('en-US')} ကျပ်။ အလှဆင်၊ လေအေးစက်၊ ${powerMy}၊ အငှား ၄ လ၊ ကုန်ပစ္စည်း၊ ပထမ ၂ လ လုပ်အားခ ပါဝင်တယ်။ ဒီတစ်ပတ် simulation ကနေ ခန့်မှန်းထားတာ။`}
-          en={`Capital needed: ${plan.capital.toLocaleString('en-US')} Ks. Decoration, air conditioners, one ${powerEn}, four months’ rent, opening stock, and the first two months of wages. This is a planning estimate from this week.`}
-        />
+        <h3 className="with-icon"><Mark name="capital" size={18} />ဈေး · Price</h3>
         <Bi my={priceLine.my} en={priceLine.en} />
         {cups > 0 && (
           <Bi
@@ -135,13 +144,19 @@ export function Results() {
       </article>
 
       <div className="actions">
+        {done && !monthDone && (
+          <button type="button" className="btn yellow" onClick={continueWeek}>
+            {t(`နောက်အပတ် ဆက်မယ် · ${limit + 7 > 28 ? 28 : limit + 7} ရက်အထိ`, `Run the next week · through day ${Math.min(28, limit + 7)}`)}
+          </button>
+        )}
+        {monthDone && <p className="muted">{t('တစ်လ ပြည့်ပြီ။', 'The month is complete.')}</p>}
         <button type="button" className="btn btn-outline" onClick={() => { setAskReturn('results'); setPanel('interview') }}>{t('ဖောက်သည်ကို မေး', 'Ask a person')}</button>
         <button type="button" className="btn btn-primary" onClick={() => setPanel('whatif')}>{t('What-if စမ်း', 'Try a what-if')}</button>
         <button type="button" className="btn" onClick={() => window.print()}>{t('ပရင့်', 'Print')}</button>
       </div>
     </section>
     <section className="print-sheet">
-      <p className="kicker">ကူညီ · {run === 'prerun' ? 'Shop A' : 'Shop B'} · {done ? '7 days' : `Day ${day} of 7`}</p>
+      <p className="kicker">ကူညီ · {run === 'prerun' ? 'Shop A' : 'Shop B'} · {done ? `${day} days` : `Day ${day} of ${limit}`}</p>
       <h1>{title}</h1>
       <p>{t('ဆေးတက္ကသိုလ်ဝန်းကျင် · ၇ ရက် · လူ ၆၀', 'University of Medicine area · 7 days · 60 demo people')}</p>
       <p>{t('ဈေး', 'Price')} {price.toLocaleString('en-US')} {t('ကျပ်', 'Ks')} · {power === 'none' ? t('မီးအရန် မရှိ', 'No backup power') : power === 'solar' ? t('ဆိုလာ', 'Solar') : t('မီးစက်', 'Generator')}</p>
@@ -165,8 +180,18 @@ export function Results() {
       <p>{plan.aircons} aircons · {plan.powerCount} {powerEn}</p>
       <h2>လစဉ်စရိတ် · Monthly cost</h2>
       <p>{plan.monthlyTotal.toLocaleString('en-US')} Ks · rent {plan.monthly[0].value.toLocaleString('en-US')} + wages {plan.monthly[1].value.toLocaleString('en-US')} + power {plan.monthly[2].value.toLocaleString('en-US')} + ingredients {plan.monthly[3].value.toLocaleString('en-US')}</p>
-      <h2>အရင်းအနှီးနဲ့ ဈေး · Capital and price</h2>
-      <p>{plan.capital.toLocaleString('en-US')} Ks</p>
+      {done && (
+        <>
+          <h2>အရင်းအနှီး · Opening capital</h2>
+          <ul>
+            {plan.costs.map((item) => (
+              <li key={item.key}>{item.my} · {item.en} — {item.value.toLocaleString('en-US')} Ks</li>
+            ))}
+          </ul>
+          <p>{plan.capital.toLocaleString('en-US')} Ks</p>
+        </>
+      )}
+      <h2>ဈေး · Price</h2>
       <p>{priceLine.my}</p>
       <p>{priceLine.en}</p>
       <p>{t('လမ်းက OpenStreetMap။ ဆိုင်နဲ့ လူတွေရဲ့ ကိုယ်ရေးအချက်အလက်က နမူနာ။ ဒီစာရွက်က ဒီ simulation ကနေ။', 'Streets are OpenStreetMap. Shops and profiles are demo. This page is from this run.')}</p>

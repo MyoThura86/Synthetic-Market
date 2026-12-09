@@ -1,15 +1,16 @@
 import { places, shopDecor } from '../demo/places'
 import { PRICE_MAX, PRICE_MIN, type ChoiceKey, type Person, type Power } from '../demo/types'
 
+// Small-shop scale. A drink at 5,000–20,000 Ks can cover a normal week and still leave a profit.
 const CUP_COST = 1800
-const RENT_MONTH = 700_000
-const WAGES_MONTH = 1_000_000
-const POWER_BILL = 180_000
-const AIRCON_UNIT = 900_000
-const GENERATOR = 2_500_000
-const SOLAR = 4_800_000
-const STOCK = 500_000
-const DECOR_COST = { plain: 1_200_000, cafe: 3_200_000, bright: 4_800_000 }
+const RENT_MONTH = 200_000
+const WAGES_MONTH = 150_000
+const POWER_BILL = 30_000
+const AIRCON_UNIT = 250_000
+const GENERATOR = 400_000
+const SOLAR = 800_000
+const STOCK = 120_000
+const DECOR_COST = { plain: 180_000, cafe: 400_000, bright: 650_000 }
 
 const REASON_EN: Array<[string, string]> = [
   ['ပိုက်ဆံ နည်း', 'Not enough money, so they stayed home.'],
@@ -48,7 +49,7 @@ export function topComplaints(people: Person[]) {
   return [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 4)
 }
 
-export function weekPlan(people: Person[], price: number, power: Power, cups: number) {
+export function weekPlan(people: Person[], price: number, power: Power, cups: number, days = 7) {
   const tally = new Map<ChoiceKey, number>()
   for (const person of people) {
     for (const [key, count] of Object.entries(person.picks ?? {})) {
@@ -75,8 +76,7 @@ export function weekPlan(people: Person[], price: number, power: Power, cups: nu
     favorite: place.id === favoriteShop.id && favoriteKey !== null,
   }))
 
-  const airconWant = people.filter((person) => person.needsAircon >= 4).length
-  const aircons = airconWant >= Math.ceil(people.length * 0.25) ? 3 : 1
+  const aircons = 1
   let solarPicks = 0
   let generatorPicks = 0
   for (const [key, count] of tally) {
@@ -91,11 +91,12 @@ export function weekPlan(people: Person[], price: number, power: Power, cups: nu
 
   const decorCost = DECOR_COST[favorite.tier]
   const capital = decorCost + aircons * AIRCON_UNIT + powerCount * powerCost + RENT_MONTH * 4 + STOCK + WAGES_MONTH * 2
-  const monthlyCups = cups > 0 ? Math.round(cups * (30 / 7)) : 0
+  const span = Math.max(7, Math.min(30, days))
+  const monthlyCups = cups > 0 ? Math.round(cups * (30 / span)) : 0
   const overhead = RENT_MONTH + WAGES_MONTH + POWER_BILL
   const raw = monthlyCups > 0 ? CUP_COST + overhead / monthlyCups : price
   const priceNext = Math.min(PRICE_MAX, Math.max(PRICE_MIN, Math.ceil(raw / 100) * 100))
-  const profit = monthlyCups > 0 ? Math.round(monthlyCups * (priceNext - CUP_COST) - overhead) : 0
+  const profit = monthlyCups > 0 ? Math.round(monthlyCups * (price - CUP_COST) - overhead) : 0
   const uncovered = monthlyCups > 0 && CUP_COST + overhead / monthlyCups > PRICE_MAX
   const ingredient = CUP_COST * monthlyCups
   const powerKey = powerKind === 'solar' ? 'solar' : 'generator'
