@@ -50,8 +50,8 @@ export function QuickSim() {
         <span className="quick-title">Quick simulation</span>
         <button type="button" className="sheet-toggle" aria-expanded={sheetOpen} onClick={() => setSheetOpen((open) => !open)}>
           {sheetOpen
-            ? (lang === 'my' ? 'ပိတ်မယ်' : 'Close')
-            : `Signature drink · ${price.toLocaleString('en-US')} Ks`}
+            ? (lang === 'my' ? 'ပိတ်မယ် ▴' : 'Close ▴')
+            : `Signature drink · ${price.toLocaleString('en-US')} Ks ▾`}
         </button>
       </header>
       <div className="quick-body">
