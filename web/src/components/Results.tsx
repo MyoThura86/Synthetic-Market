@@ -36,7 +36,7 @@ export function Results() {
     : plan.uncovered
       ? { my: `တစ်လ ခွက် ${plan.monthlyCups} ဆိုရင် ၂၀,၀၀၀ ကျပ်တောင် လစဉ်စရိတ် မကာမိသေးဘူး။ ဈေးကို ၂၀,၀၀၀ ထားပါ။ ခွက်ပိုရမှ အရင်းပြန်ရမယ်။`, en: `At ${plan.monthlyCups} cups a month, even ${PRICE_MAX.toLocaleString('en-US')} Ks does not cover the monthly costs. Set the price to ${PRICE_MAX.toLocaleString('en-US')} Ks. The capital comes back only after there are more cups.` }
       : price >= plan.priceNext
-        ? { my: `Signature drink ${price.toLocaleString('en-US')} ကျပ်က ၅,၀၀၀–၂၀,၀၀၀ ထဲမှာရှိပြီး အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`, en: `The signature drink at ${price.toLocaleString('en-US')} Ks is inside 5,000–20,000 and already makes a profit. Keep it.` }
+        ? { my: `Signature drink ${price.toLocaleString('en-US')} ကျပ်က ဒီအပတ်ရဲ့ ခွက်နဲ့ အငှား၊ လုပ်အားခ၊ ပစ္စည်းဖိုး ကာမိတယ်။ မပြောင်းပါနဲ့။`, en: `${price.toLocaleString('en-US')} Ks covers rent, wages, and the drink at this week's volume. Keep it.` }
         : { my: `Signature drink ကို ${price.toLocaleString('en-US')} ကနေ ${plan.priceNext.toLocaleString('en-US')} ကျပ် တင်ပါ။ အမြတ်ရဖို့ ဒီဈေးလိုတယ်။`, en: `Raise the signature drink from ${price.toLocaleString('en-US')} to ${plan.priceNext.toLocaleString('en-US')} Ks. That price is what this week needs to make a profit.` }
 
   return (

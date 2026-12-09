@@ -172,7 +172,7 @@ export function MapStage() {
       {minute < 7 * 60 && !playing && (
         <div className="dawn-card">
           <strong>06:00</strong>
-          <span>{lang === 'my' ? 'လမ်းတွေ နိုးလာပြီ' : 'The streets are waking up'}</span>
+          <span>{lang === 'my' ? 'ဖွင့်မယ် ကိုနှိပ်မှ စမယ်' : 'Press play to start'}</span>
         </div>
       )}
       {placing && <div className="dawn-card">{lang === 'my' ? 'မြေပုံပေါ်မှာ ဆိုင်နေရာရွေးပါ' : 'Click the map to place your shop'}</div>}

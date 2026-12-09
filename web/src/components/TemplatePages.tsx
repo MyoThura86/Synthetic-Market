@@ -32,14 +32,14 @@ function demoTurns(price: number, power: Power, cups: number, people: ReturnType
     : plan.uncovered
       ? `တစ်လ ခွက် ${plan.monthlyCups} ဆိုရင် ၂၀,၀၀၀ ကျပ်တောင် လစဉ်စရိတ် မကာမိသေးဘူး။ ဈေးကို ၂၀,၀၀၀ ထားပါ။`
       : price >= plan.priceNext
-        ? `အခု ${money(price)} ကျပ်က ၅,၀၀၀–၂၀,၀၀၀ ထဲမှာရှိပြီး အမြတ်ရနေပြီ။ မပြောင်းပါနဲ့။`
+        ? `အခု ${money(price)} ကျပ်က ဒီအပတ်ရဲ့ ခွက်နဲ့ လစဉ်စရိတ် ကာမိတယ်။ မပြောင်းပါနဲ့။`
         : `အခု ${money(price)} ကျပ်ကနေ ${money(plan.priceNext)} ကျပ်လောက် တင်ကြည့်ပါ။`
   const priceEn = cups === 0
     ? `Keep it between ${money(PRICE_MIN)} and ${money(PRICE_MAX)} Ks. It is ${money(price)} Ks now. No cups yet, so there is no new price.`
     : plan.uncovered
       ? `At ${plan.monthlyCups} cups a month, even ${money(PRICE_MAX)} Ks does not cover the monthly cost. Set the price to ${money(PRICE_MAX)} Ks.`
       : price >= plan.priceNext
-        ? `${money(price)} Ks is inside 5,000–20,000 and already makes a profit. Keep it.`
+        ? `${money(price)} Ks covers rent, wages, and the drink at this week's volume. Keep it.`
         : `Try raising it from ${money(price)} Ks to about ${money(plan.priceNext)} Ks.`
 
   return [

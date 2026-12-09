@@ -166,12 +166,11 @@ export function QuickSim() {
               type="button"
               className="btn yellow block"
               onClick={() => {
-                if (playing) togglePlay()
-                else if (done || feed.length === 0) startDay()
+                if (done && !playing) startDay()
                 else togglePlay()
               }}
             >
-              {playing ? 'ရပ်မယ်' : done || feed.length === 0 ? 'စမ်းသပ်မယ်' : 'ဆက်မယ်'}
+              {playing ? 'ရပ်မယ်' : done ? 'စမ်းသပ်မယ်' : feed.length === 0 ? 'ဖွင့်မယ်' : 'ဆက်မယ်'}
             </button>
           </>
         )}

@@ -1,11 +1,14 @@
 import { places, shopDecor } from '../demo/places'
 import { PRICE_MAX, PRICE_MIN, type ChoiceKey, type Person, type Power } from '../demo/types'
 
-// Small-shop scale. A drink at 5,000–20,000 Ks can cover a normal week and still leave a profit.
-const CUP_COST = 1800
-const RENT_MONTH = 200_000
-const WAGES_MONTH = 150_000
-const POWER_BILL = 30_000
+// A small seated café near the medical university, not a tea stall.
+// Rent, two staff, power, and the drink itself. On a normal week of about
+// 60 cups the break-even price sits near 10,000 Ks, inside 5,000–20,000.
+// A cheap cup loses money. A busy week can make a lower price work.
+const CUP_COST = 2800
+const RENT_MONTH = 900_000
+const WAGES_MONTH = 700_000
+const POWER_BILL = 150_000
 const AIRCON_UNIT = 250_000
 const GENERATOR = 400_000
 const SOLAR = 800_000

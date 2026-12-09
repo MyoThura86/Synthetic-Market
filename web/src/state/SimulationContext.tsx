@@ -475,7 +475,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     setHighlight(null)
     setDeciding(null)
     setMotion((value) => value + 1)
-    setPlaying(true)
+    setPlaying(false)
     setPanel('sim')
     setScreen('studio')
   }
