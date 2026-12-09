@@ -23,7 +23,7 @@ function Feature() {
 }
 
 function Shell() {
-  const { screen, panel } = useSimulation()
+  const { screen, panel, setPanel, lang } = useSimulation()
   if (screen === 'landing') return <Landing />
 
   const fullPage = panel !== 'sim' && panel !== 'results' && panel !== 'whatif' && panel !== 'interview' && panel !== 'evidence'
@@ -51,10 +51,17 @@ function Shell() {
               {panel === 'sim' ? <QuickSim /> : (
                 <aside className="quick feature">
                   <header>
-                    {panel === 'results' && 'အပတ်စဉ်အစီရင်ခံစာ · Weekly report'}
-                    {panel === 'whatif' && 'What-if'}
-                    {panel === 'interview' && 'Ask someone'}
-                    {panel === 'evidence' && 'Evidence'}
+                    <span>
+                      {panel === 'results' && 'အပတ်စဉ်အစီရင်ခံစာ · Weekly report'}
+                      {panel === 'whatif' && 'What-if'}
+                      {panel === 'interview' && 'Ask someone'}
+                      {panel === 'evidence' && 'Evidence'}
+                    </span>
+                    {panel === 'results' && (
+                      <button type="button" className="feature-exit" onClick={() => setPanel('sim')}>
+                        {lang === 'my' ? 'ပိတ်မယ်' : 'Close'}
+                      </button>
+                    )}
                   </header>
                   <div className="quick-body">
                     <Feature />

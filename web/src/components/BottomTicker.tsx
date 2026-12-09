@@ -3,7 +3,7 @@ import { clockLabel } from '../sim/format'
 
 const MARKS = [6, 9, 12, 15, 18, 22]
 const SPEEDS = [
-  { value: 1 as const, my: 'နှေး', en: 'Slow' },
+  { value: 3 as const, my: 'နှေး', en: 'Slow' },
   { value: 5 as const, my: 'ပုံမှန်', en: 'Normal' },
   { value: 20 as const, my: 'မြန်', en: 'Fast' },
 ]

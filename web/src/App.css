@@ -355,7 +355,15 @@ h1, h2, h3, .logo, .stat strong { font-family: "Bricolage Grotesque", "Noto Sans
   background: var(--cream); border: 2px solid var(--ink); border-radius: 14px;
   box-shadow: 2px 2px 0 var(--ink); overflow: hidden; font-size: 13px;
 }
-.quick > header { background: var(--purple); color: white; padding: 7px 10px; font-weight: 800; font-size: 13px; }
+.quick > header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--purple); color: white; padding: 7px 10px; font-weight: 800; font-size: 13px;
+}
+.quick.feature > header { position: sticky; top: 0; z-index: 5; }
+.feature-exit {
+  flex: 0 0 auto; border: 2px solid white; background: transparent; color: white;
+  border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 13px;
+}
 .quick-body { overflow: auto; padding: 8px 10px 12px; display: grid; gap: 8px; }
 .quick label, .field-label { display: grid; gap: 6px; font-weight: 700; }
 .quick input[type="text"], .quick input[type="number"] {

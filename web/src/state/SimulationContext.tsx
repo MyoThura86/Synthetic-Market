@@ -32,7 +32,7 @@ interface SimulationContextValue {
   people: Person[]
   minute: number
   playing: boolean
-  speed: 1 | 5 | 20
+  speed: 3 | 5 | 20
   price: number
   power: Power
   status: BrainStatus
@@ -62,7 +62,7 @@ interface SimulationContextValue {
   continueWeek: () => void
   begin: (kind: RunKind) => void
   togglePlay: () => void
-  setSpeed: (speed: 1 | 5 | 20) => void
+  setSpeed: (speed: 3 | 5 | 20) => void
   setPrice: (price: number) => void
   setPower: (power: Power) => void
   setShop: (lat: number, lng: number) => void
@@ -80,7 +80,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const peopleRef = useRef<Person[]>(createPeople())
   const priceRef = useRef(7000)
   const powerRef = useRef<Power>('none')
-  const speedRef = useRef<1 | 5 | 20>(1)
+  const speedRef = useRef<3 | 5 | 20>(3)
   const playingRef = useRef(false)
   const shopRef = useRef(YOUR_SHOP)
   const runRef = useRef<RunKind>('live')
@@ -96,7 +96,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const [motion, setMotion] = useState(0)
   const [minute, setMinute] = useState(6 * 60)
   const [playing, setPlaying] = useState(false)
-  const [speed, setSpeedState] = useState<1 | 5 | 20>(1)
+  const [speed, setSpeedState] = useState<3 | 5 | 20>(3)
   const [price, setPriceState] = useState(7000)
   const [power, setPowerState] = useState<Power>('none')
   const [status, setStatus] = useState<BrainStatus>({
