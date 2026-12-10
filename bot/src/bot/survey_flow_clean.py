@@ -62,7 +62,7 @@ def _format_option_label(opt: dict[str, Any]) -> str:
         return "အိမ် (0 Ks)"
 
     type_label = {
-        "teashop": "တီးဆိုင်",
+        "teashop": "လက်ဖက်ရည်ဆိုင်",
         "local_cafe": "ကော်ဖီဆိုင်",
         "premium_cafe": "ပရီမီယံကော်ဖီဆိုင်",
         "bubble_tea": "ဘဘယ်လ်တီ",
@@ -72,7 +72,7 @@ def _format_option_label(opt: dict[str, Any]) -> str:
     if opt.get("wifi"):
         feature_bits.append("WiFi")
     if opt.get("generator"):
-        feature_bits.append("ဂျင်နရေတာ")
+        feature_bits.append("မီးစက်")
     if opt.get("aircon"):
         feature_bits.append("Aircon")
 
@@ -273,7 +273,7 @@ class SurveyFlowClean:
                 session["status"] = "profile_transport"
                 self.persistence.save_session(telegram_user_id, session)
                 await query.edit_message_text(
-                    "ခရီးသွားပုံစံ ဘာလဲ? (ရွေးပါ)",
+                    "ဘယ်လိုသွားမှာလဲ? (ရွေးပါ)",
                     reply_markup=self._choices_keyboard(TRANSPORT_CHOICES),
                 )
             else:
@@ -337,7 +337,7 @@ class SurveyFlowClean:
             session["current_response"]["with_friends"] = data == "true"
             session["status"] = "scenario_spend"
             self.persistence.save_session(telegram_user_id, session)
-            await query.edit_message_text("ဒီထွက်ခွာမှုအတွက် ဘယ်လောက်သုံးမလဲ? (ရွေးပါ)", reply_markup=self._spend_keyboard())
+            await query.edit_message_text("အပြင်သွားဖို့ ဘယ်လောက်သုံးမလဲ? (ရွေးပါ)", reply_markup=self._spend_keyboard())
             return
 
         if status == "scenario_spend":
